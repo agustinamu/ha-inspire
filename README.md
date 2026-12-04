@@ -1,5 +1,8 @@
 # Inspire RF for Home Assistant
 
+[![HACS Custom](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://hacs.xyz/docs/faq/custom_repositories)
+[![Validate](https://github.com/agustinamu/ha-inspire/actions/workflows/validate.yml/badge.svg)](https://github.com/agustinamu/ha-inspire/actions/workflows/validate.yml)
+
 Control **Inspire ceiling lamps with the white 2.4 GHz RF remote** from Home Assistant, through a small
 ESP32 + nRF24L01+ bridge running ESPHome. Lamps are added from the UI: press the lamp's remote, give it a
 name, done. No limit on the number of lamps, no firmware change per lamp, and the original remote keeps
@@ -52,7 +55,11 @@ light follows the remote. If yours works (or does not), please open an issue wit
 
 ## Installation
 
-**HACS:** HACS → ⋮ → Custom repositories → `https://github.com/agustinamu/ha-inspire`, type *Integration*.
+**HACS (recommended):**
+
+[![Open your Home Assistant instance and open this repository inside HACS.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=agustinamu&repository=ha-inspire&category=integration)
+
+Or by hand: HACS → ⋮ → Custom repositories → `https://github.com/agustinamu/ha-inspire`, type *Integration*.
 Install **Inspire RF** and restart Home Assistant.
 
 **Manual:** copy `custom_components/inspire` into your `config/custom_components/` and restart.
@@ -60,7 +67,10 @@ Install **Inspire RF** and restart Home Assistant.
 ## Setup
 
 1. **Settings → Devices & services → Add integration → Inspire RF**, and pick the bridge
-   (its `esphome.<node>_inspire_send` action).
+   (its `esphome.<node>_inspire_send` action). Or:
+
+   [![Open your Home Assistant instance and start setting up Inspire RF.](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=inspire)
+
 2. In the integration, **Add lamp**. Press any button on the lamp's remote, then submit. You can also type
    the remote ID (two hexadecimal bytes, like `A5 5A`). The remote must be within range of the bridge for
    pairing by press.
