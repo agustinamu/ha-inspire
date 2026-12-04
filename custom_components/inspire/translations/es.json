@@ -5,7 +5,7 @@
         "title": "Puente Inspire",
         "description": "Elige el puente ESPHome. En su integración ESPHome, activa «Permitir que el dispositivo realice acciones de Home Assistant» para que las pulsaciones del mando lleguen a Home Assistant.",
         "data": {
-          "service": "Acción del puente"
+          "device_id": "Puente"
         }
       }
     },

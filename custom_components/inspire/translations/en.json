@@ -5,7 +5,7 @@
         "title": "Inspire bridge",
         "description": "Choose the ESPHome bridge. In its ESPHome integration, enable \"Allow the device to perform Home Assistant actions\" so remote presses reach Home Assistant.",
         "data": {
-          "service": "Bridge action"
+          "device_id": "Bridge"
         }
       }
     },

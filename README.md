@@ -66,8 +66,8 @@ Install **Inspire RF** and restart Home Assistant.
 
 ## Setup
 
-1. **Settings → Devices & services → Add integration → Inspire RF**, and pick the bridge
-   (its `esphome.<node>_inspire_send` action). Or:
+1. **Settings → Devices & services → Add integration → Inspire RF**, and pick the bridge: the list
+   shows the ESPHome devices that have the `inspire_send` action. Or:
 
    [![Open your Home Assistant instance and start setting up Inspire RF.](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=inspire)
 
@@ -101,7 +101,8 @@ For anyone building a different bridge:
   sent in order): `0x60` off, `0x61` timer, `0x62` night light, `0x63` brightness cycle, `0x64` colour cycle,
   `0x65` dimmer, `0x66` brighter, `0x69` warmer, `0x6A` cooler, `0x6F` on.
 - Event `esphome.inspire_received` for every new press of any remote: `remote` (`"A5 5A"`), `command`
-  (decimal, as text) and `held` (`"true"` while a button is held).
+  (decimal, as text) and `held` (`"true"` while a button is held). Home Assistant adds the bridge's
+  `device_id`, so each bridge only feeds its own lamps.
 
 ## Development
 

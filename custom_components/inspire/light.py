@@ -5,23 +5,20 @@ from __future__ import annotations
 from typing import Any
 
 from homeassistant.components.light import ATTR_BRIGHTNESS, ATTR_COLOR_TEMP_KELVIN, ColorMode, LightEntity
-from homeassistant.config_entries import ConfigSubentry
 from homeassistant.const import STATE_ON
-from homeassistant.core import HomeAssistant, callback
+from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.helpers.restore_state import RestoreEntity
 
 from . import InspireConfigEntry, Lamp, logic
-from .const import CONF_REMOTE
 from .entity import InspireEntity
 
 
 async def async_setup_entry(
     hass: HomeAssistant, entry: InspireConfigEntry, async_add_entities: AddConfigEntryEntitiesCallback
 ) -> None:
-    for subentry_id, subentry in entry.subentries.items():
-        lamp = entry.runtime_data.lamps[subentry.data[CONF_REMOTE]]
-        async_add_entities([InspireLight(lamp, subentry)], config_subentry_id=subentry_id)
+    for lamp in entry.runtime_data.lamps.values():
+        async_add_entities([InspireLight(lamp)], config_subentry_id=lamp.subentry.subentry_id)
 
 
 class InspireLight(InspireEntity, LightEntity, RestoreEntity):
@@ -32,13 +29,14 @@ class InspireLight(InspireEntity, LightEntity, RestoreEntity):
     _attr_min_color_temp_kelvin = logic.KELVIN_WARMEST
     _attr_max_color_temp_kelvin = logic.KELVIN_COOLEST
 
-    def __init__(self, lamp: Lamp, subentry: ConfigSubentry) -> None:
-        super().__init__(lamp, subentry, "light")
+    def __init__(self, lamp: Lamp) -> None:
+        super().__init__(lamp, "light")
 
     async def async_added_to_hass(self) -> None:
         await super().async_added_to_hass()
-        if (last := await self.async_get_last_state()) is not None:
-            # What was last shown, as an uncertain starting point (the first change saturates).
+        if self.lamp.fresh and (last := await self.async_get_last_state()) is not None:
+            # After a restart: what was last shown, as an uncertain starting point (the first change
+            # saturates). On a reload the state in memory is still good.
             s = self.lamp.state
             s.on = last.state == STATE_ON
             if (b := last.attributes.get(ATTR_BRIGHTNESS)) is not None:
@@ -46,11 +44,7 @@ class InspireLight(InspireEntity, LightEntity, RestoreEntity):
             if (k := last.attributes.get(ATTR_COLOR_TEMP_KELVIN)) is not None:
                 s.color = logic.color_step(k)
             s.forget()
-        self.async_on_remove(self.lamp.listen(self._updated))
-
-    @callback
-    def _updated(self) -> None:
-        self.async_write_ha_state()
+        self.async_on_remove(self.lamp.listen(self.async_write_ha_state))
 
     @property
     def is_on(self) -> bool:

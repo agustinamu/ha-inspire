@@ -15,57 +15,53 @@ from homeassistant.config_entries import (
     ConfigSubentryFlow,
     SubentryFlowResult,
 )
-from homeassistant.const import CONF_NAME
-from homeassistant.core import callback
+from homeassistant.const import CONF_DEVICE_ID, CONF_NAME
+from homeassistant.core import Event, callback
+from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.selector import SelectOptionDict, SelectSelector, SelectSelectorConfig
 
-from .const import CONF_REMOTE, CONF_SERVICE, DOMAIN, PAIRING_TIMEOUT_S, SERVICE_SUFFIX, SUBENTRY_LAMP
+from . import esphome_action, from_bridge, parse_press
+from .const import CONF_REMOTE, DOMAIN, EVENT_RECEIVED, PAIRING_TIMEOUT_S, SUBENTRY_LAMP
 
 _REMOTE_ID = re.compile(r"^\s*([0-9A-Fa-f]{2})\s*([0-9A-Fa-f]{2})\s*$")
 
 
 def normalize_remote(text: str) -> str | None:
     """ "a55a" or "A5 5A" -> "A5 5A"; None if it is not two hexadecimal bytes."""
-    m = _REMOTE_ID.match(text or "")
+    m = _REMOTE_ID.match(text)
     return f"{m.group(1)} {m.group(2)}".upper() if m else None
 
 
 class InspireConfigFlow(ConfigFlow, domain=DOMAIN):
-    """Pick the bridge: an esphome.*_inspire_send action."""
+    """Pick the bridge: an ESPHome device with the inspire_send action."""
 
-    VERSION = 1
-
-    def _device_names(self) -> dict[str, str]:
-        """ESPHome node name -> the device's name in Home Assistant."""
-        return {
-            e.data["device_name"]: e.title
-            for e in self.hass.config_entries.async_entries("esphome")
-            if e.data.get("device_name")
-        }
+    VERSION = 2
 
     async def async_step_user(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        names = self._device_names()
-        if user_input is not None:
-            service = user_input[CONF_SERVICE]
-            await self.async_set_unique_id(service)
-            self._abort_if_unique_id_configured()
-            node = service.removesuffix(SERVICE_SUFFIX)
-            return self.async_create_entry(title=names.get(node, node), data={CONF_SERVICE: service})
+        registry = dr.async_get(self.hass)
+        bridges: dict[str, str] = {}  # device ID -> name
+        for esphome_entry in self.hass.config_entries.async_entries("esphome"):
+            if esphome_action(self.hass, esphome_entry):
+                for device in dr.async_entries_for_config_entry(registry, esphome_entry.entry_id):
+                    bridges[device.id] = device.name_by_user or device.name or esphome_entry.title
 
-        services = sorted(
-            s for s in self.hass.services.async_services_for_domain("esphome") if s.endswith(SERVICE_SUFFIX)
-        )
-        if not services:
+        if user_input is not None:
+            device_id = user_input[CONF_DEVICE_ID]
+            await self.async_set_unique_id(device_id)
+            self._abort_if_unique_id_configured()
+            return self.async_create_entry(title=bridges.get(device_id, "Inspire"), data={CONF_DEVICE_ID: device_id})
+
+        if not bridges:
             return self.async_abort(reason="no_bridge")
-        options = []
-        for service in services:
-            node = service.removesuffix(SERVICE_SUFFIX)
-            label = f"{names[node]} ({node})" if node in names else node
-            options.append(SelectOptionDict(value=service, label=label))
+        options = [SelectOptionDict(value=device_id, label=name) for device_id, name in bridges.items()]
         return self.async_show_form(
             step_id="user",
             data_schema=vol.Schema(
-                {vol.Required(CONF_SERVICE, default=services[0]): SelectSelector(SelectSelectorConfig(options=options))}
+                {
+                    vol.Required(CONF_DEVICE_ID, default=options[0]["value"]): SelectSelector(
+                        SelectSelectorConfig(options=options)
+                    )
+                }
             ),
         )
 
@@ -97,14 +93,17 @@ class LampSubentryFlow(ConfigSubentryFlow):
         return self.async_show_progress_done(next_step_id="name" if self._remote else "not_heard")
 
     async def _wait_for_remote(self) -> str | None:
+        """The first remote without a lamp heard by this bridge, or None after the timeout."""
         known = self._known()
         heard: asyncio.Future[str] = self.hass.loop.create_future()
 
-        def press(remote: str) -> None:
-            if remote not in known and not heard.done():
-                heard.set_result(remote)
+        @callback
+        def press(event: Event) -> None:
+            if (p := parse_press(event.data)) and p[0] not in known and not heard.done():
+                heard.set_result(p[0])
 
-        stop = self._get_entry().runtime_data.listen_presses(press)
+        bridge = self._get_entry().runtime_data
+        stop = self.hass.bus.async_listen(EVENT_RECEIVED, press, event_filter=from_bridge(bridge.device_id))
         try:
             async with asyncio.timeout(PAIRING_TIMEOUT_S):
                 return await heard
@@ -114,7 +113,7 @@ class LampSubentryFlow(ConfigSubentryFlow):
             stop()
 
     async def async_step_not_heard(self, user_input: dict[str, Any] | None = None) -> SubentryFlowResult:
-        """Nothing heard: try again (empty field) or type the remote ID."""
+        """Nothing heard: listen again (empty field) or type the remote ID."""
         errors: dict[str, str] = {}
         if user_input is not None:
             typed = (user_input.get(CONF_REMOTE) or "").strip()

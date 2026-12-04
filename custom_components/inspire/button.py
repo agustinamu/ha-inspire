@@ -3,32 +3,29 @@
 from __future__ import annotations
 
 from homeassistant.components.button import ButtonEntity
-from homeassistant.config_entries import ConfigSubentry
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from . import InspireConfigEntry, Lamp, logic
-from .const import CONF_REMOTE
 from .entity import InspireEntity
 
 
 async def async_setup_entry(
     hass: HomeAssistant, entry: InspireConfigEntry, async_add_entities: AddConfigEntryEntitiesCallback
 ) -> None:
-    for subentry_id, subentry in entry.subentries.items():
-        lamp = entry.runtime_data.lamps[subentry.data[CONF_REMOTE]]
+    for lamp in entry.runtime_data.lamps.values():
         async_add_entities(
             [
-                InspireButton(lamp, subentry, "night_light", logic.NIGHT_LIGHT, enabled=True),
-                InspireButton(lamp, subentry, "timer", logic.TIMER, enabled=False),
+                InspireButton(lamp, "night_light", logic.NIGHT_LIGHT, enabled=True),
+                InspireButton(lamp, "timer", logic.TIMER, enabled=False),
             ],
-            config_subentry_id=subentry_id,
+            config_subentry_id=lamp.subentry.subentry_id,
         )
 
 
 class InspireButton(InspireEntity, ButtonEntity):
-    def __init__(self, lamp: Lamp, subentry: ConfigSubentry, key: str, command: int, enabled: bool) -> None:
-        super().__init__(lamp, subentry, key)
+    def __init__(self, lamp: Lamp, key: str, command: int, enabled: bool) -> None:
+        super().__init__(lamp, key)
         self._command = command
         self._attr_translation_key = key
         self._attr_entity_registry_enabled_default = enabled

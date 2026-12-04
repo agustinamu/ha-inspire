@@ -1,14 +1,6 @@
-"""Assumed-state logic, without Home Assistant. Same cases as test_estado.cpp of the ESPHome component."""
+"""Assumed-state logic (logic.py uses no Home Assistant). Same cases as test_estado.cpp of the ESPHome component."""
 
-import importlib.util
-import pathlib
-import sys
-
-_path = pathlib.Path(__file__).parents[1] / "custom_components" / "inspire" / "logic.py"
-_spec = importlib.util.spec_from_file_location("inspire_logic", _path)
-L = importlib.util.module_from_spec(_spec)
-sys.modules["inspire_logic"] = L  # needed by dataclass
-_spec.loader.exec_module(L)
+from custom_components.inspire import logic as L
 
 
 def known(on, b, c):
