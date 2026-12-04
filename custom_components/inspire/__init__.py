@@ -8,7 +8,6 @@ subentry per remote) and their assumed state.
 from __future__ import annotations
 
 import logging
-import time
 from collections.abc import Callable
 from dataclasses import dataclass, field
 
@@ -63,8 +62,12 @@ class Bridge:
     hass: HomeAssistant
     service: str
     lamps: dict[str, Lamp] = field(default_factory=dict)
-    # Last remote heard and when (time.monotonic), for pairing.
-    last_heard: tuple[str, float] | None = None
+    # Called with the remote ID of every press (pairing waits on this).
+    _press_listeners: list[Callable[[str], None]] = field(default_factory=list)
+
+    def listen_presses(self, f: Callable[[str], None]) -> Callable[[], None]:
+        self._press_listeners.append(f)
+        return lambda: self._press_listeners.remove(f)
 
     async def send(self, remote: str, commands: list[int]) -> None:
         if not self.hass.services.has_service("esphome", self.service):
@@ -82,7 +85,8 @@ class Bridge:
         except (KeyError, ValueError):
             _LOGGER.warning("Malformed %s event: %s", EVENT_RECEIVED, event.data)
             return
-        self.last_heard = (remote, time.monotonic())
+        for f in list(self._press_listeners):
+            f(remote)
         if (lamp := self.lamps.get(remote)) is not None:
             lamp.heard(command, held)
 

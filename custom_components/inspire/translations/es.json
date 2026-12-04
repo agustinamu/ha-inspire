@@ -22,8 +22,11 @@
       "entry_type": "Lámpara",
       "step": {
         "user": {
-          "title": "Añadir lámpara",
-          "description": "Pulsa cualquier botón del mando de la lámpara y después envía. También puedes escribir el ID del mando (dos bytes, como A5 5A).",
+          "title": "Añadir lámpara"
+        },
+        "not_heard": {
+          "title": "No se ha oído ningún mando",
+          "description": "No se ha oído ningún mando nuevo. Envía con el campo vacío para volver a escuchar (pulsa el mando cerca del puente) o escribe el ID del mando (dos bytes en hexadecimal, como A5 5A).",
           "data": {
             "remote": "ID del mando (opcional)"
           }
@@ -37,11 +40,14 @@
         }
       },
       "error": {
-        "nothing_heard": "No se ha oído ningún mando en el último minuto. Pulsa un botón del mando cerca del puente y vuelve a enviar.",
         "invalid_remote": "Dos bytes en hexadecimal, como A5 5A."
       },
       "abort": {
-        "already_configured": "Ese mando ya tiene una lámpara."
+        "already_configured": "Ese mando ya tiene una lámpara.",
+        "bridge_not_loaded": "El puente no está cargado. Revisa la integración y vuelve a intentarlo."
+      },
+      "progress": {
+        "press_remote": "Pulsa cualquier botón del mando de la lámpara. Escuchando durante 30 segundos…"
       }
     }
   },

@@ -27,11 +27,15 @@ async def bridge(hass) -> MockConfigEntry:
 
 
 async def add_lamp(hass, entry, name, remote=None, heard=None):
+    """ "Add lamp": press `heard` while it listens, or let it time out and type `remote`."""
+    r = await hass.config_entries.subentries.async_init((entry.entry_id, "lamp"), context={"source": SOURCE_USER})
+    assert r["type"] == FlowResultType.SHOW_PROGRESS and r["progress_action"] == "press_remote"
     if heard:
         hear(hass, heard, L.ON)
-        await hass.async_block_till_done()
-    r = await hass.config_entries.subentries.async_init((entry.entry_id, "lamp"), context={"source": SOURCE_USER})
-    r = await hass.config_entries.subentries.async_configure(r["flow_id"], {"remote": remote} if remote else {})
+    await hass.async_block_till_done()
+    r = await hass.config_entries.subentries.async_configure(r["flow_id"])
+    if r["type"] == FlowResultType.FORM and r["step_id"] == "not_heard" and remote:
+        r = await hass.config_entries.subentries.async_configure(r["flow_id"], {"remote": remote})
     if r["type"] != FlowResultType.FORM or r["step_id"] != "name":
         return r
     r = await hass.config_entries.subentries.async_configure(r["flow_id"], {"name": name})
@@ -45,10 +49,13 @@ async def test_no_bridge_aborts(hass: HomeAssistant):
 
 
 async def test_bridge_setup(hass: HomeAssistant, sent):
+    MockConfigEntry(domain="esphome", title="Lamps bridge", data={"device_name": "inspire"}).add_to_hass(hass)
     r = await hass.config_entries.flow.async_init(DOMAIN, context={"source": SOURCE_USER})
     assert r["type"] == FlowResultType.FORM
+    options = r["data_schema"].schema["service"].config["options"]
+    assert options == [{"value": SERVICE, "label": "Lamps bridge (inspire)"}]
     r = await hass.config_entries.flow.async_configure(r["flow_id"], {"service": SERVICE})
-    assert r["type"] == FlowResultType.CREATE_ENTRY and r["title"] == "Bridge inspire"
+    assert r["type"] == FlowResultType.CREATE_ENTRY and r["title"] == "Lamps bridge"
 
 
 async def test_pair_by_pressing_the_remote(hass: HomeAssistant, sent):
@@ -60,14 +67,20 @@ async def test_pair_by_pressing_the_remote(hass: HomeAssistant, sent):
     reg = er.async_get(hass)
     timer = reg.async_get_entity_id("button", DOMAIN, f"{next(iter(entry.subentries))}_timer")
     assert reg.async_get(timer).disabled  # disabled by default
+    # A remote that already has a lamp is ignored while listening; typing it aborts.
     r = await add_lamp(hass, entry, "Other", heard="A5 5A")
+    assert r["type"] == FlowResultType.FORM and r["step_id"] == "not_heard"
+    r = await add_lamp(hass, entry, "Other", remote="a55a")
     assert r["type"] == FlowResultType.ABORT and r["reason"] == "already_configured"
 
 
-async def test_pairing_errors_and_typed_id(hass: HomeAssistant, sent):
+async def test_nothing_heard_then_typed_id(hass: HomeAssistant, sent):
     entry = await bridge(hass)
     r = await add_lamp(hass, entry, "X")
-    assert r["errors"] == {"base": "nothing_heard"}
+    assert r["type"] == FlowResultType.FORM and r["step_id"] == "not_heard"
+    # Empty field: listen again.
+    r = await hass.config_entries.subentries.async_configure(r["flow_id"], {})
+    assert r["type"] == FlowResultType.SHOW_PROGRESS
     r = await add_lamp(hass, entry, "X", remote="hello")
     assert r["errors"] == {"remote": "invalid_remote"}
     r = await add_lamp(hass, entry, "Living room", remote="c33c")

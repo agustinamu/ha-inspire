@@ -71,9 +71,9 @@ Install **Inspire RF** and restart Home Assistant.
 
    [![Open your Home Assistant instance and start setting up Inspire RF.](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=inspire)
 
-2. In the integration, **Add lamp**. Press any button on the lamp's remote, then submit. You can also type
-   the remote ID (two hexadecimal bytes, like `A5 5A`). The remote must be within range of the bridge for
-   pairing by press.
+2. In the integration, **Add lamp**, and press any button on the lamp's remote: it is picked up on its own
+   (remotes that already have a lamp are ignored). The remote must be within range of the bridge. If nothing
+   is heard in 30 seconds you can listen again or type the remote ID (two hexadecimal bytes, like `A5 5A`).
 3. Give it a name. The lamp appears as a device.
 
 Each lamp has:

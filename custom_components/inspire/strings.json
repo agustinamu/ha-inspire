@@ -22,8 +22,11 @@
       "entry_type": "Lamp",
       "step": {
         "user": {
-          "title": "Add lamp",
-          "description": "Press any button on the lamp's remote, then submit. You can also type the remote ID (two bytes, like A5 5A).",
+          "title": "Add lamp"
+        },
+        "not_heard": {
+          "title": "No remote heard",
+          "description": "No new remote was heard. Submit with the field empty to listen again (press the remote near the bridge), or type the remote ID (two hexadecimal bytes, like A5 5A).",
           "data": {
             "remote": "Remote ID (optional)"
           }
@@ -37,11 +40,14 @@
         }
       },
       "error": {
-        "nothing_heard": "No remote heard in the last minute. Press a button on the remote near the bridge and submit again.",
         "invalid_remote": "Two hexadecimal bytes, like A5 5A."
       },
       "abort": {
-        "already_configured": "That remote already has a lamp."
+        "already_configured": "That remote already has a lamp.",
+        "bridge_not_loaded": "The bridge is not loaded. Check the integration and try again."
+      },
+      "progress": {
+        "press_remote": "Press any button on the lamp's remote. Listening for 30 seconds…"
       }
     }
   },
