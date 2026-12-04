@@ -1,0 +1,58 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Puente Inspire",
+        "description": "Elige el puente ESPHome. En su integración ESPHome, activa «Permitir que el dispositivo realice acciones de Home Assistant» para que las pulsaciones del mando lleguen a Home Assistant.",
+        "data": {
+          "service": "Acción del puente"
+        }
+      }
+    },
+    "abort": {
+      "no_bridge": "No hay ningún puente: no existe ninguna acción esphome.*_inspire_send. Instala antes la configuración del puente en el ESP32.",
+      "already_configured": "Este puente ya está configurado."
+    }
+  },
+  "config_subentries": {
+    "lamp": {
+      "initiate_flow": {
+        "user": "Añadir lámpara"
+      },
+      "entry_type": "Lámpara",
+      "step": {
+        "user": {
+          "title": "Añadir lámpara",
+          "description": "Pulsa cualquier botón del mando de la lámpara y después envía. También puedes escribir el ID del mando (dos bytes, como A5 5A).",
+          "data": {
+            "remote": "ID del mando (opcional)"
+          }
+        },
+        "name": {
+          "title": "Nombre",
+          "description": "Mando {remote}.",
+          "data": {
+            "name": "Nombre"
+          }
+        }
+      },
+      "error": {
+        "nothing_heard": "No se ha oído ningún mando en el último minuto. Pulsa un botón del mando cerca del puente y vuelve a enviar.",
+        "invalid_remote": "Dos bytes en hexadecimal, como A5 5A."
+      },
+      "abort": {
+        "already_configured": "Ese mando ya tiene una lámpara."
+      }
+    }
+  },
+  "entity": {
+    "button": {
+      "night_light": {
+        "name": "Luz nocturna"
+      },
+      "timer": {
+        "name": "Apagar en 30 min"
+      }
+    }
+  }
+}

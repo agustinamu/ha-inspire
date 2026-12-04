@@ -1,0 +1,58 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Inspire bridge",
+        "description": "Choose the ESPHome bridge. In its ESPHome integration, enable \"Allow the device to perform Home Assistant actions\" so remote presses reach Home Assistant.",
+        "data": {
+          "service": "Bridge action"
+        }
+      }
+    },
+    "abort": {
+      "no_bridge": "No bridge found: no esphome.*_inspire_send action exists. Install the bridge configuration on the ESP32 first.",
+      "already_configured": "This bridge is already set up."
+    }
+  },
+  "config_subentries": {
+    "lamp": {
+      "initiate_flow": {
+        "user": "Add lamp"
+      },
+      "entry_type": "Lamp",
+      "step": {
+        "user": {
+          "title": "Add lamp",
+          "description": "Press any button on the lamp's remote, then submit. You can also type the remote ID (two bytes, like A5 5A).",
+          "data": {
+            "remote": "Remote ID (optional)"
+          }
+        },
+        "name": {
+          "title": "Name",
+          "description": "Remote {remote}.",
+          "data": {
+            "name": "Name"
+          }
+        }
+      },
+      "error": {
+        "nothing_heard": "No remote heard in the last minute. Press a button on the remote near the bridge and submit again.",
+        "invalid_remote": "Two hexadecimal bytes, like A5 5A."
+      },
+      "abort": {
+        "already_configured": "That remote already has a lamp."
+      }
+    }
+  },
+  "entity": {
+    "button": {
+      "night_light": {
+        "name": "Night light"
+      },
+      "timer": {
+        "name": "Off in 30 min"
+      }
+    }
+  }
+}

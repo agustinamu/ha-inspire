@@ -1,0 +1,143 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="297mm" height="210mm" viewBox="0 0 297 210" font-family="DejaVu Sans, sans-serif">
+<rect width="297" height="210" fill="white"/>
+<text x="12" y="13" font-size="6.5" font-weight="bold">Inspire RF bridge · wiring ESP32-C3 → HW-200</text>
+<text x="12" y="19" font-size="3.4" fill="#444">Firmware: esphome_devices/devices/inspire (package.yaml + puente.yaml) · top view, components up</text>
+<rect x="44" y="52" width="36" height="98" rx="2" fill="#1f2a44" stroke="#000" stroke-width="0.4"/>
+<rect x="56.0" y="47" width="12" height="9" rx="2" fill="#b9bec7" stroke="#555" stroke-width="0.3"/>
+<text x="62.0" y="51" font-size="2.6" text-anchor="middle">USB-C</text>
+<text x="62.0" y="145" font-size="3.4" fill="white" text-anchor="middle" font-weight="bold">ESP32-C3</text>
+<text x="62.0" y="148.5" font-size="3" fill="white" text-anchor="middle">SuperMini</text>
+<circle cx="48" cy="64" r="1.5" fill="#e8b730" stroke="#000" stroke-width="0.25"/>
+<text x="51" y="65.2" font-size="3.2" fill="white" text-anchor="start" font-weight="bold">5V</text>
+<circle cx="76" cy="64" r="1.5" fill="#e8b730" stroke="#000" stroke-width="0.25"/>
+<text x="73" y="65.2" font-size="3.2" fill="white" text-anchor="end" font-weight="bold">G5</text>
+<circle cx="48" cy="74" r="1.5" fill="#e8b730" stroke="#000" stroke-width="0.25"/>
+<text x="51" y="75.2" font-size="3.2" fill="white" text-anchor="start" font-weight="bold">GND</text>
+<circle cx="76" cy="74" r="1.5" fill="#e8b730" stroke="#000" stroke-width="0.25"/>
+<text x="73" y="75.2" font-size="3.2" fill="white" text-anchor="end" font-weight="bold">G6</text>
+<circle cx="48" cy="84" r="1.5" fill="#777" stroke="#000" stroke-width="0.25"/>
+<text x="51" y="85.2" font-size="3.2" fill="#8890a0" text-anchor="start" font-weight="normal">3V3</text>
+<circle cx="76" cy="84" r="1.5" fill="#e8b730" stroke="#000" stroke-width="0.25"/>
+<text x="73" y="85.2" font-size="3.2" fill="white" text-anchor="end" font-weight="bold">G7</text>
+<circle cx="48" cy="94" r="1.5" fill="#e8b730" stroke="#000" stroke-width="0.25"/>
+<text x="51" y="95.2" font-size="3.2" fill="white" text-anchor="start" font-weight="bold">G4</text>
+<circle cx="76" cy="94" r="1.5" fill="#777" stroke="#000" stroke-width="0.25"/>
+<text x="73" y="95.2" font-size="3.2" fill="#8890a0" text-anchor="end" font-weight="normal">G8</text>
+<circle cx="48" cy="104" r="1.5" fill="#777" stroke="#000" stroke-width="0.25"/>
+<text x="51" y="105.2" font-size="3.2" fill="#8890a0" text-anchor="start" font-weight="normal">G3</text>
+<circle cx="76" cy="104" r="1.5" fill="#777" stroke="#000" stroke-width="0.25"/>
+<text x="73" y="105.2" font-size="3.2" fill="#8890a0" text-anchor="end" font-weight="normal">G9</text>
+<circle cx="48" cy="114" r="1.5" fill="#777" stroke="#000" stroke-width="0.25"/>
+<text x="51" y="115.2" font-size="3.2" fill="#8890a0" text-anchor="start" font-weight="normal">G2</text>
+<circle cx="76" cy="114" r="1.5" fill="#e8b730" stroke="#000" stroke-width="0.25"/>
+<text x="73" y="115.2" font-size="3.2" fill="white" text-anchor="end" font-weight="bold">G10</text>
+<circle cx="48" cy="124" r="1.5" fill="#777" stroke="#000" stroke-width="0.25"/>
+<text x="51" y="125.2" font-size="3.2" fill="#8890a0" text-anchor="start" font-weight="normal">G1</text>
+<circle cx="76" cy="124" r="1.5" fill="#777" stroke="#000" stroke-width="0.25"/>
+<text x="73" y="125.2" font-size="3.2" fill="#8890a0" text-anchor="end" font-weight="normal">G20</text>
+<circle cx="48" cy="134" r="1.5" fill="#777" stroke="#000" stroke-width="0.25"/>
+<text x="51" y="135.2" font-size="3.2" fill="#8890a0" text-anchor="start" font-weight="normal">G0</text>
+<circle cx="76" cy="134" r="1.5" fill="#777" stroke="#000" stroke-width="0.25"/>
+<text x="73" y="135.2" font-size="3.2" fill="#8890a0" text-anchor="end" font-weight="normal">G21</text>
+<rect x="196" y="52" width="50" height="98" rx="2" fill="#2b2b2b" stroke="#000" stroke-width="0.4"/>
+<rect x="214" y="72" width="24" height="58" rx="1" fill="#2f6b3a" stroke="#000" stroke-width="0.3"/>
+<text x="226" y="97" font-size="3.2" fill="white" text-anchor="middle">nRF24L01</text>
+<text x="226" y="102" font-size="3.2" fill="white" text-anchor="middle">+PA+LNA</text>
+<text x="226" y="108" font-size="2.6" fill="#cde" text-anchor="middle">(soldered)</text>
+<rect x="246" y="92" width="6" height="8" fill="#c9a227" stroke="#000" stroke-width="0.3"/>
+<text x="254" y="97" font-size="3">SMA antenna</text>
+<text x="221.0" y="58" font-size="3.4" fill="white" text-anchor="middle" font-weight="bold">HW-200</text>
+<text x="221.0" y="62" font-size="2.6" fill="white" text-anchor="middle">AMS1117: 5V → 3.3V</text>
+<circle cx="200" cy="68" r="1.5" fill="#e8b730" stroke="#000" stroke-width="0.25"/>
+<text x="203" y="69.2" font-size="3.2" fill="white" font-weight="bold">VCC</text>
+<circle cx="200" cy="78" r="1.5" fill="#e8b730" stroke="#000" stroke-width="0.25"/>
+<text x="203" y="79.2" font-size="3.2" fill="white" font-weight="bold">GND</text>
+<circle cx="200" cy="94" r="1.5" fill="#e8b730" stroke="#000" stroke-width="0.25"/>
+<text x="203" y="95.2" font-size="3.2" fill="white" font-weight="bold">CE</text>
+<circle cx="200" cy="104" r="1.5" fill="#e8b730" stroke="#000" stroke-width="0.25"/>
+<text x="203" y="105.2" font-size="3.2" fill="white" font-weight="bold">CSN</text>
+<circle cx="200" cy="114" r="1.5" fill="#e8b730" stroke="#000" stroke-width="0.25"/>
+<text x="203" y="115.2" font-size="3.2" fill="white" font-weight="bold">SCK</text>
+<circle cx="200" cy="124" r="1.5" fill="#e8b730" stroke="#000" stroke-width="0.25"/>
+<text x="203" y="125.2" font-size="3.2" fill="white" font-weight="bold">MOSI</text>
+<circle cx="200" cy="134" r="1.5" fill="#e8b730" stroke="#000" stroke-width="0.25"/>
+<text x="203" y="135.2" font-size="3.2" fill="white" font-weight="bold">MISO</text>
+<circle cx="200" cy="144" r="1.5" fill="#777" stroke="#000" stroke-width="0.25"/>
+<text x="203" y="145.2" font-size="3.2" fill="#999" font-weight="bold">IRQ</text>
+<text x="213" y="145.2" font-size="2.6" fill="#aaa">(not connected)</text>
+<path d="M48,64 L38,64 L38,44 L176,44 L176,68 L200,68" fill="none" stroke="white" stroke-width="2.6" stroke-linejoin="round"/>
+<path d="M48,64 L38,64 L38,44 L176,44 L176,68 L200,68" fill="none" stroke="#d62728" stroke-width="1.1" stroke-linejoin="round"/>
+<path d="M48,74 L34,74 L34,40 L182,40 L182,78 L200,78" fill="none" stroke="white" stroke-width="2.6" stroke-linejoin="round"/>
+<path d="M48,74 L34,74 L34,40 L182,40 L182,78 L200,78" fill="none" stroke="#111111" stroke-width="1.1" stroke-linejoin="round"/>
+<path d="M48,94 L30,94 L30,36 L188,36 L188,114 L200,114" fill="none" stroke="white" stroke-width="2.6" stroke-linejoin="round"/>
+<path d="M48,94 L30,94 L30,36 L188,36 L188,114 L200,114" fill="none" stroke="#e6a700" stroke-width="1.1" stroke-linejoin="round"/>
+<path d="M76,64 L160,64 L160,134 L200,134" fill="none" stroke="white" stroke-width="2.6" stroke-linejoin="round"/>
+<path d="M76,64 L160,64 L160,134 L200,134" fill="none" stroke="#2ca02c" stroke-width="1.1" stroke-linejoin="round"/>
+<path d="M76,74 L148,74 L148,124 L200,124" fill="none" stroke="white" stroke-width="2.6" stroke-linejoin="round"/>
+<path d="M76,74 L148,74 L148,124 L200,124" fill="none" stroke="#1f77b4" stroke-width="1.1" stroke-linejoin="round"/>
+<path d="M76,84 L136,84 L136,104 L200,104" fill="none" stroke="white" stroke-width="2.6" stroke-linejoin="round"/>
+<path d="M76,84 L136,84 L136,104 L200,104" fill="none" stroke="#ff7f0e" stroke-width="1.1" stroke-linejoin="round"/>
+<path d="M76,114 L124,114 L124,94 L200,94" fill="none" stroke="white" stroke-width="2.6" stroke-linejoin="round"/>
+<path d="M76,114 L124,114 L124,94 L200,94" fill="none" stroke="#9467bd" stroke-width="1.1" stroke-linejoin="round"/>
+<rect x="132.0" y="42" width="16.0" height="4" rx="1" fill="white" stroke="#d62728" stroke-width="0.4"/>
+<text x="140" y="45.1" font-size="2.9" text-anchor="middle" fill="#000">5V → VCC</text>
+<rect x="101.125" y="38" width="17.75" height="4" rx="1" fill="white" stroke="#111111" stroke-width="0.4"/>
+<text x="110" y="41.1" font-size="2.9" text-anchor="middle" fill="#000">GND → GND</text>
+<rect x="72.0" y="34" width="16.0" height="4" rx="1" fill="white" stroke="#e6a700" stroke-width="0.4"/>
+<text x="80" y="37.1" font-size="2.9" text-anchor="middle" fill="#000">G4 → SCK</text>
+<rect x="91.125" y="62" width="17.75" height="4" rx="1" fill="white" stroke="#2ca02c" stroke-width="0.4"/>
+<text x="100" y="65.1" font-size="2.9" text-anchor="middle" fill="#000">G5 → MISO</text>
+<rect x="91.125" y="72" width="17.75" height="4" rx="1" fill="white" stroke="#1f77b4" stroke-width="0.4"/>
+<text x="100" y="75.1" font-size="2.9" text-anchor="middle" fill="#000">G6 → MOSI</text>
+<rect x="92.0" y="82" width="16.0" height="4" rx="1" fill="white" stroke="#ff7f0e" stroke-width="0.4"/>
+<text x="100" y="85.1" font-size="2.9" text-anchor="middle" fill="#000">G7 → CSN</text>
+<rect x="92.0" y="112" width="16.0" height="4" rx="1" fill="white" stroke="#9467bd" stroke-width="0.4"/>
+<text x="100" y="115.1" font-size="2.9" text-anchor="middle" fill="#000">G10 → CE</text>
+<text x="12" y="160" font-size="4" font-weight="bold">Connections (7 wires)</text>
+<text x="12" y="166.0" font-size="3.2" font-weight="bold">C3</text>
+<text x="32" y="166.0" font-size="3.2" font-weight="bold">HW-200</text>
+<text x="52" y="166.0" font-size="3.2" font-weight="bold">signal</text>
+<text x="88" y="166.0" font-size="3.2" font-weight="bold">colour</text>
+<line x1="12" y1="167.2" x2="110" y2="167.2" stroke="#000" stroke-width="0.25"/>
+<text x="12" y="170.6" font-size="3.2" font-weight="normal">5V</text>
+<text x="32" y="170.6" font-size="3.2" font-weight="normal">VCC</text>
+<text x="52" y="170.6" font-size="3.2" font-weight="normal">5 V supply</text>
+<text x="88" y="170.6" font-size="3.2" font-weight="normal">red</text>
+<text x="12" y="175.2" font-size="3.2" font-weight="normal">GND</text>
+<text x="32" y="175.2" font-size="3.2" font-weight="normal">GND</text>
+<text x="52" y="175.2" font-size="3.2" font-weight="normal">ground</text>
+<text x="88" y="175.2" font-size="3.2" font-weight="normal">black</text>
+<text x="12" y="179.8" font-size="3.2" font-weight="normal">GPIO4</text>
+<text x="32" y="179.8" font-size="3.2" font-weight="normal">SCK</text>
+<text x="52" y="179.8" font-size="3.2" font-weight="normal">SPI clock</text>
+<text x="88" y="179.8" font-size="3.2" font-weight="normal">yellow</text>
+<text x="12" y="184.4" font-size="3.2" font-weight="normal">GPIO5</text>
+<text x="32" y="184.4" font-size="3.2" font-weight="normal">MISO</text>
+<text x="52" y="184.4" font-size="3.2" font-weight="normal">SPI nRF→C3</text>
+<text x="88" y="184.4" font-size="3.2" font-weight="normal">green</text>
+<text x="12" y="189.0" font-size="3.2" font-weight="normal">GPIO6</text>
+<text x="32" y="189.0" font-size="3.2" font-weight="normal">MOSI</text>
+<text x="52" y="189.0" font-size="3.2" font-weight="normal">SPI C3→nRF</text>
+<text x="88" y="189.0" font-size="3.2" font-weight="normal">blue</text>
+<text x="12" y="193.6" font-size="3.2" font-weight="normal">GPIO7</text>
+<text x="32" y="193.6" font-size="3.2" font-weight="normal">CSN</text>
+<text x="52" y="193.6" font-size="3.2" font-weight="normal">chip select</text>
+<text x="88" y="193.6" font-size="3.2" font-weight="normal">orange</text>
+<text x="12" y="198.2" font-size="3.2" font-weight="normal">GPIO10</text>
+<text x="32" y="198.2" font-size="3.2" font-weight="normal">CE</text>
+<text x="52" y="198.2" font-size="3.2" font-weight="normal">TX enable</text>
+<text x="88" y="198.2" font-size="3.2" font-weight="normal">purple</text>
+<text x="12" y="202.8" font-size="3.2" font-weight="normal">—</text>
+<text x="32" y="202.8" font-size="3.2" font-weight="normal">IRQ</text>
+<text x="52" y="202.8" font-size="3.2" font-weight="normal">unused</text>
+<text x="88" y="202.8" font-size="3.2" font-weight="normal">—</text>
+<text x="125" y="160.0" font-size="3.2" font-weight="bold" fill="#222">• HW-200 VCC goes to the C3's 5V pin, NOT 3V3: the adapter AMS1117 makes 3.3 V</text>
+<text x="125" y="164.8" font-size="3.2" font-weight="normal" fill="#222">   and its peaks (>100 mA) do not go through the SuperMini's regulator.</text>
+<text x="125" y="169.6" font-size="3.2" font-weight="bold" fill="#222">• The HW-200 header order varies between batches: wire by the silkscreen labels,</text>
+<text x="125" y="174.4" font-size="3.2" font-weight="normal" fill="#222">   not by the position in this drawing (same for the C3: check "5V G 3.3 4 3 2 1 0").</text>
+<text x="125" y="179.2" font-size="3.2" font-weight="bold" fill="#222">• 26 AWG wire, as short as possible. Bundle A: 5V, GND, G4 (one side of the C3);</text>
+<text x="125" y="184.0" font-size="3.2" font-weight="normal" fill="#222">   bundle B: G5, G6, G7, G10 (the other side).</text>
+<text x="125" y="188.8" font-size="3.2" font-weight="bold" fill="#222">• Avoid GPIO2/8/9 (boot strapping) and 18/19 (USB).</text>
+<text x="125" y="193.6" font-size="3.2" font-weight="bold" fill="#222">• Check: the ESPHome log must show "nRF24 listo". If it shows</text>
+<text x="125" y="198.4" font-size="3.2" font-weight="normal" fill="#222">   "El nRF24 no responde (SETUP_AW=..)": check wiring or power.</text>
+</svg>

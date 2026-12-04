@@ -1,0 +1,12 @@
+{
+  "entity": {
+    "button": {
+      "night_light": {
+        "default": "mdi:weather-night"
+      },
+      "timer": {
+        "default": "mdi:timer-outline"
+      }
+    }
+  }
+}
