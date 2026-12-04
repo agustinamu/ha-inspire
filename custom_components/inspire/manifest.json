@@ -1,6 +1,10 @@
 {
   "domain": "inspire",
   "name": "Inspire RF",
+  "categories": [
+    "lighting.bulbs_lamps",
+    "hubs_protocols.wireless_protocols"
+  ],
   "codeowners": [
     "@agustinamu"
   ],
