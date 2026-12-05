@@ -6,7 +6,7 @@ from homeassistant.config_entries import SOURCE_USER
 from homeassistant.core import HomeAssistant, State
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.helpers import device_registry as dr
-from pytest_homeassistant_custom_component.common import mock_restore_cache_with_extra_data
+from pytest_homeassistant.common import mock_restore_cache_with_extra_data
 
 from custom_components.inspire import logic as L
 from custom_components.inspire.const import DOMAIN
@@ -39,12 +39,11 @@ async def test_removing_lamps_and_bridge_clears_their_state(hass: HomeAssistant,
 
 async def test_sub_devices_and_configured_bridges_are_not_offered(hass: HomeAssistant, bridge_device):
     registry = dr.async_get(hass)
-    main = registry.async_update_device(bridge_device, new_identifiers={("esphome", "main")})
     registry.async_get_or_create(
-        config_entry_id=next(iter(main.config_entries)),
+        config_entry_id=hass.config_entries.async_entries("esphome")[0].entry_id,
         identifiers={("esphome", "sub")},
         name="Sub-device",
-        via_device=("esphome", "main"),
+        via_device_id=bridge_device,
     )
     r = await hass.config_entries.flow.async_init(DOMAIN, context={"source": SOURCE_USER})
     assert [o["value"] for o in r["data_schema"].schema["device_id"].config["options"]] == [bridge_device]

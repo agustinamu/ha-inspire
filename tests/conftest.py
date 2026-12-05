@@ -2,15 +2,14 @@ from unittest.mock import patch
 
 import pytest
 from homeassistant.helpers import device_registry as dr
-from pytest_homeassistant_custom_component.common import MockConfigEntry, async_mock_service
+from pytest_homeassistant.common import MockConfigEntry, async_mock_service
 
 ACTION = "inspire_inspire_send"
 
 
 @pytest.fixture(autouse=True)
-def auto_enable_custom_integrations(enable_custom_integrations, hass):
+def esphome_loaded(hass):
     hass.config.components.add("esphome")  # dependency, without loading the real integration
-    yield
 
 
 @pytest.fixture(autouse=True)

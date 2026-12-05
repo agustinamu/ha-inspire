@@ -10,25 +10,44 @@ on:
 permissions:
   contents: read
 
+# Actions are pinned by commit, with the version in a comment: Dependabot updates both.
 jobs:
   hassfest:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
-      - uses: home-assistant/actions/hassfest@master
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: home-assistant/actions/hassfest@07f46fd2e19967768b5fd3000f91f857452b767c # 2026.11.0
 
   hacs:
     runs-on: ubuntu-latest
     steps:
-      - uses: hacs/action@main
+      - uses: hacs/action@d556e736723344f83838d08488c983a15381059a # 22.5.0
         with:
           category: integration
 
   tests:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
-      - uses: astral-sh/setup-uv@v10.4.2
-      - run: uv venv --python 3.13 && uv pip install -r requirements_test.txt
-      - run: uvx ruff check . && uvx ruff format --check .
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - run: uv venv && uv pip install -r requirements_test.txt # Python from .python-version
+      - run: .venv/bin/ruff check . && .venv/bin/ruff format --check .
       - run: .venv/bin/python -m pytest
+
+  python-version:
+    # Dependabot cannot bump Python, and it resolves the test requirements with .python-version:
+    # without this check, a Home Assistant that needs a newer Python would go unnoticed.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - run: |
+          need=$(curl -fsS https://pypi.org/pypi/homeassistant/json | jq -r .info.requires_python)
+          uv run --no-project --with packaging python - "$need" "$(cat .python-version)" <<'PY'
+          import sys
+          from packaging.specifiers import SpecifierSet
+          need, have = sys.argv[1:]
+          if f"{have}.99" not in SpecifierSet(need):
+              sys.exit(f"The latest Home Assistant needs Python {need}: update .python-version ({have})")
+          print(f"Python {have} satisfies Home Assistant's {need}")
+          PY

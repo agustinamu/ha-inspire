@@ -112,9 +112,9 @@ For anyone building a different bridge:
 ## Development
 
 ```sh
-uv venv --python 3.13 .venv && uv pip install --python .venv/bin/python -r requirements_test.txt
+uv venv && uv pip install -r requirements_test.txt  # Python from .python-version
 .venv/bin/python -m pytest
-uvx ruff check . && uvx ruff format --check .
+.venv/bin/ruff check . && .venv/bin/ruff format --check .
 ```
 
 `custom_components/inspire/logic.py` has no Home Assistant imports and holds the whole assumed-state

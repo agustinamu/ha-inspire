@@ -46,11 +46,9 @@ class BridgeUnavailable(HomeAssistantError):
 
 def bridge_action(hass: HomeAssistant, device_id: str) -> str | None:
     """The bridge action of an ESPHome device. It follows the node name, so it is looked up each time."""
-    device = dr.async_get(hass).async_get(device_id)
-    for entry_id in device.config_entries if device else ():
-        entry = hass.config_entries.async_get_entry(entry_id)
-        if entry and entry.domain == "esphome" and (action := esphome_action(hass, entry)):
-            return action
+    for esphome_entry in hass.config_entries.async_entries("esphome"):
+        if any(d.id == device_id for d in bridge_devices(hass, esphome_entry)):
+            return esphome_action(hass, esphome_entry)
     return None
 
 

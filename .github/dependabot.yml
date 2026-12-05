@@ -1,9 +1,12 @@
 version: 2
 updates:
+  # GitHub Actions, pinned by commit in .github/workflows.
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: weekly
+  # requirements_test.txt: the Home Assistant test harness (it pins Home Assistant) and ruff.
+  # Python itself is not covered: the python-version job in validate.yml checks it.
   - package-ecosystem: pip
     directory: /
     schedule:
