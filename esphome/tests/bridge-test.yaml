@@ -1,0 +1,32 @@
+# Build test with the local component (CI): esphome compile esphome/tests/bridge-test.yaml
+# Nothing is transmitted; on boot it queues one command for a made-up remote.
+substitutions:
+  transmit: "false"
+
+esphome:
+  name: inspire-bridge-test
+  on_boot:
+    priority: -100
+    then:
+      - lambda: id(inspire_radio).send("A5 5A", {0x6F});
+
+esp32:
+  board: esp32-c3-devkitm-1
+  framework:
+    type: arduino
+
+logger:
+
+external_components:
+  - source:
+      type: local
+      path: ../components
+
+packages:
+  bridge: !include ../bridge.yaml
+
+api:
+
+wifi:
+  ssid: test
+  password: testtest

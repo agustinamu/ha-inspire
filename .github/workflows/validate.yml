@@ -34,6 +34,21 @@ jobs:
       - run: .venv/bin/ruff check . && .venv/bin/ruff format --check .
       - run: .venv/bin/python -m pytest
 
+  esphome:
+    # The bridge firmware: protocol tests on the PC and a full build with the local component.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.platformio
+          key: platformio-${{ hashFiles('esphome/requirements.txt') }}
+      - working-directory: esphome/components/inspire/tests
+        run: g++ -std=c++17 -Wall -Werror -I.. test_protocol.cpp -o test_protocol && ./test_protocol < vectors.txt
+      - run: uv venv && uv pip install -r esphome/requirements.txt
+      - run: .venv/bin/esphome compile esphome/tests/bridge-test.yaml
+
   python-version:
     # Dependabot cannot bump Python, and it resolves the test requirements with .python-version:
     # without this check, a Home Assistant that needs a newer Python would go unnoticed.

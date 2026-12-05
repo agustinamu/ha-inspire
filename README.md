@@ -44,15 +44,49 @@ light follows the remote. If yours works (or does not), please open an issue wit
 ## Requirements
 
 - Home Assistant 2025.3 or newer.
-- The bridge: an ESP32-C3 SuperMini and an nRF24L01+PA+LNA module with its 3.3 V regulator adapter
-  (HW-200 or similar). Wiring, ESPHome configuration and the radio protocol are documented in
-  [esphome_devices/devices/inspire](https://github.com/agustinamu/esphome_devices/tree/develop/devices/inspire)
-  (in Spanish). The bridge is `package.yaml` plus `puente.yaml` from there.
+- A bridge: an ESP32 running ESPHome with an nRF24L01+ radio. Its firmware is in this repository,
+  in [`esphome/`](esphome/); see [The bridge](#the-bridge).
 
-  ![Bridge wiring: ESP32-C3 SuperMini to the HW-200 nRF24 adapter](docs/wiring.svg)
-- No extra permission: leave **Allow the device to perform Home Assistant actions** off in the bridge's
-  ESPHome integration. Its `esphome.*` events reach Home Assistant without it, and the bridge does not need
-  to call any action.
+## The bridge
+
+### Hardware
+
+- ESP32-C3 SuperMini.
+- nRF24L01+ with amplifier (PA+LNA and SMA antenna) and its regulator adapter (HW-200 or similar).
+- 7 short wires (26 AWG).
+
+![Bridge wiring: ESP32-C3 SuperMini to the HW-200 nRF24 adapter](docs/wiring.svg)
+
+| nRF24 adapter | C3 with wires (default) | C3 soldered on the adapter's header |
+|---------------|-------------------------|-------------------------------------|
+| VCC | 5V | 5V (wire) |
+| GND | GND | GND (wire) |
+| SCK | GPIO4 | GPIO2 |
+| MISO | GPIO5 | GPIO0 |
+| MOSI | GPIO6 | GPIO1 |
+| CSN | GPIO7 | GPIO3 |
+| CE | GPIO10 | GPIO4 |
+| IRQ | not connected | cut |
+
+- VCC goes to 5V: the adapter's regulator makes the 3.3 V, because the C3's own one cannot take the
+  amplifier's peaks.
+- Solder following the silkscreen, not the pin position: the order changes between batches.
+- Before stacking anything, check with a multimeter that every pin of the adapter's header reaches its
+  pin on the nRF24 module: a broken trace leaves the nRF24 silent.
+- With the C3 soldered on the header, ESPHome warns that GPIO2 is a strapping pin: that is fine (the
+  nRF24 does not drive it at boot).
+
+### Firmware
+
+1. In the ESPHome Builder of Home Assistant, create a new device and paste
+   [`esphome/example.yaml`](esphome/example.yaml). For other wiring, change the `pin_*` substitutions.
+2. Install it over USB the first time, then over Wi-Fi.
+3. The log must show `nRF24 ready`. `The nRF24 does not answer (SETUP_AW=00…)` means wiring or power.
+4. Leave **Allow the device to perform Home Assistant actions** off in its ESPHome integration: the
+   `esphome.*` events reach Home Assistant without it, and the bridge does not call any action.
+
+The `ref` in `example.yaml` is the version of this integration: update both together. The firmware
+only sends and listens; the lamps and their state live in the integration.
 
 ## Installation
 
@@ -120,6 +154,14 @@ uv venv && uv pip install -r requirements_test.txt  # Python from .python-versio
 
 `custom_components/inspire/logic.py` has no Home Assistant imports and holds the whole assumed-state
 logic (the bridge only sends and listens).
+
+The bridge firmware (protocol in [docs/protocol.md](docs/protocol.md)):
+
+```sh
+cd esphome/components/inspire/tests && g++ -std=c++17 -I.. test_protocol.cpp -o test_protocol && ./test_protocol < vectors.txt
+uv venv .venv-esphome && uv pip install --python .venv-esphome/bin/python -r esphome/requirements.txt
+.venv-esphome/bin/esphome compile esphome/tests/bridge-test.yaml  # local component, nothing transmitted
+```
 
 ## License
 

@@ -12,3 +12,6 @@ target-version = "py313"
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "UP", "B", "RUF"]
 ignore = ["RUF012"]  # Home Assistant entities declare _attr_* sets/lists as class attributes
+
+[tool.ruff.lint.isort]
+known-third-party = ["esphome"]  # the package, not this repo's esphome/ folder

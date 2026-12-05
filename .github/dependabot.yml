@@ -25,3 +25,12 @@ updates:
       day: monday
     commit-message:
       prefix: Tests
+
+  # esphome/requirements.txt: the ESPHome version the bridge firmware is built with in CI.
+  - package-ecosystem: pip
+    directory: /esphome
+    schedule:
+      interval: weekly
+      day: monday
+    commit-message:
+      prefix: ESPHome

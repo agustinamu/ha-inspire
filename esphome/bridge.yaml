@@ -1,0 +1,39 @@
+# The bridge: the inspire component, the action Home Assistant calls to send and the event for every
+# press heard. Included by inspire-bridge.yaml (component from GitHub) and tests/bridge-test.yaml
+# (local component). Wiring defaults: ESP32-C3 SuperMini with wires to the HW-200 adapter; change the
+# pin_* substitutions in your device config for other wiring.
+
+substitutions:
+  pin_sck: GPIO4
+  pin_miso: GPIO5
+  pin_mosi: GPIO6
+  pin_csn: GPIO7
+  pin_ce: GPIO10
+  transmit: "true"  # "false": log what would be sent, without sending (testing)
+
+spi:
+  clk_pin: ${pin_sck}
+  miso_pin: ${pin_miso}
+  mosi_pin: ${pin_mosi}
+
+inspire:
+  id: inspire_radio
+  cs_pin: ${pin_csn}
+  ce_pin: ${pin_ce}
+  transmit: ${transmit}
+  on_received:
+    - homeassistant.event:
+        event: esphome.inspire_received
+        data:
+          remote: !lambda return remote;
+          command: !lambda return to_string(command);
+          held: !lambda 'return held ? "true" : "false";'
+
+api:
+  actions:
+    - action: inspire_send
+      variables:
+        remote: string
+        commands: int[]
+      then:
+        - lambda: id(inspire_radio).send(remote, commands);
