@@ -50,8 +50,9 @@ light follows the remote. If yours works (or does not), please open an issue wit
   (in Spanish). The bridge is `package.yaml` plus `puente.yaml` from there.
 
   ![Bridge wiring: ESP32-C3 SuperMini to the HW-200 nRF24 adapter](docs/wiring.svg)
-- In the bridge's ESPHome integration: **Configure → Allow the device to perform Home Assistant actions**.
-  Without it, remote presses do not reach Home Assistant (sending still works).
+- No extra permission: leave **Allow the device to perform Home Assistant actions** off in the bridge's
+  ESPHome integration. Its `esphome.*` events reach Home Assistant without it, and the bridge does not need
+  to call any action.
 
 ## Installation
 

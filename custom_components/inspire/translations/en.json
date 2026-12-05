@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Inspire bridge",
-        "description": "Choose the ESPHome bridge. In its ESPHome integration, enable \"Allow the device to perform Home Assistant actions\" so remote presses reach Home Assistant.",
+        "description": "Choose the ESPHome bridge.",
         "data": {
           "device_id": "Bridge"
         }
