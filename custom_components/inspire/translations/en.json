@@ -60,5 +60,10 @@
         "name": "Off in 30 min"
       }
     }
+  },
+  "exceptions": {
+    "bridge_unavailable": {
+      "message": "The Inspire bridge is not available: check its ESPHome device."
+    }
   }
 }

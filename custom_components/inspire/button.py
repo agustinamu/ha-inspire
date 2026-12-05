@@ -31,5 +31,7 @@ class InspireButton(InspireEntity, ButtonEntity):
         self._attr_entity_registry_enabled_default = enabled
 
     async def async_press(self) -> None:
-        await self.lamp.send([self._command])
+        self.lamp.bridge.action()  # bridge gone: fail before counting it
+        # Counted before the await, like the light's plan: calls on the same lamp keep their order.
         self.lamp.heard(self._command, False)
+        await self.lamp.send([self._command])

@@ -145,10 +145,29 @@ async def test_night_light_button(hass: HomeAssistant, bridge_device, sent):
     assert hass.states.get("light.office").attributes["brightness"] == 5
 
 
-async def test_bridge_unavailable_raises_and_forgets(hass: HomeAssistant, bridge_device):
+async def test_bridge_unavailable_changes_nothing(hass: HomeAssistant, bridge_device, sent):
     entry = await office(hass, bridge_device)
+    await hass.services.async_call("light", "turn_off", {"entity_id": "light.office"}, blocking=True)
     hass.services.async_remove("esphome", ACTION)
-    with pytest.raises(HomeAssistantError, match="not available"):
+    for domain, service, entity in (
+        ("light", "turn_on", "light.office"),
+        ("button", "press", "button.office_night_light"),
+    ):
+        with pytest.raises(HomeAssistantError) as err:
+            await hass.services.async_call(domain, service, {"entity_id": entity}, blocking=True)
+        assert err.value.translation_key == "bridge_unavailable"
+    assert hass.states.get("light.office").state == "off"
+    assert not entry.runtime_data.lamps["A5 5A"].state.on_uncertain
+
+
+async def test_failed_send_forgets(hass: HomeAssistant, bridge_device):
+    entry = await office(hass, bridge_device)
+
+    async def fail(call):
+        raise HomeAssistantError("lost")
+
+    hass.services.async_register("esphome", ACTION, fail)
+    with pytest.raises(HomeAssistantError, match="lost"):
         await hass.services.async_call("light", "turn_on", {"entity_id": "light.office"}, blocking=True)
     assert entry.runtime_data.lamps["A5 5A"].state.on_uncertain
 

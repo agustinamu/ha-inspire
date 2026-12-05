@@ -8,7 +8,7 @@ from homeassistant.components.light import ATTR_BRIGHTNESS, ATTR_COLOR_TEMP_KELV
 from homeassistant.const import STATE_ON
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
-from homeassistant.helpers.restore_state import RestoreEntity
+from homeassistant.helpers.restore_state import ExtraStoredData, RestoredExtraData, RestoreEntity
 
 from . import InspireConfigEntry, Lamp, logic
 from .entity import InspireEntity
@@ -39,12 +39,24 @@ class InspireLight(InspireEntity, LightEntity, RestoreEntity):
             # saturates). On a reload the state in memory is still good.
             s = self.lamp.state
             s.on = last.state == STATE_ON
-            if (b := last.attributes.get(ATTR_BRIGHTNESS)) is not None:
+            # The steps are kept as extra data: the state's attributes are empty while it is off.
+            extra = await self.async_get_last_extra_data()
+            steps = extra.as_dict() if extra else {}
+            if isinstance(b := steps.get("brightness"), int):
+                s.brightness = max(logic.NIGHT, min(b, logic.BRIGHTNESS_STEPS))
+            elif (b := last.attributes.get(ATTR_BRIGHTNESS)) is not None:
                 s.brightness = logic.brightness_step(b / 255)
-            if (k := last.attributes.get(ATTR_COLOR_TEMP_KELVIN)) is not None:
+            if isinstance(c := steps.get("color"), int):
+                s.color = max(1, min(c, logic.COLOR_STEPS))
+            elif (k := last.attributes.get(ATTR_COLOR_TEMP_KELVIN)) is not None:
                 s.color = logic.color_step(k)
             s.forget()
+        self.lamp.fresh = False  # re-added (entity ID renamed): what is in memory is newer
         self.async_on_remove(self.lamp.listen(self.async_write_ha_state))
+
+    @property
+    def extra_restore_state_data(self) -> ExtraStoredData:
+        return RestoredExtraData({"brightness": self.lamp.state.brightness, "color": self.lamp.state.color})
 
     @property
     def is_on(self) -> bool:
@@ -59,15 +71,15 @@ class InspireLight(InspireEntity, LightEntity, RestoreEntity):
         return logic.kelvin_of(self.lamp.state.color)
 
     async def async_turn_on(self, **kwargs: Any) -> None:
-        s = self.lamp.state
-        brightness = logic.brightness_step(kwargs[ATTR_BRIGHTNESS] / 255) if ATTR_BRIGHTNESS in kwargs else s.brightness
-        color = logic.color_step(kwargs[ATTR_COLOR_TEMP_KELVIN]) if ATTR_COLOR_TEMP_KELVIN in kwargs else s.color
+        brightness = logic.brightness_step(kwargs[ATTR_BRIGHTNESS] / 255) if ATTR_BRIGHTNESS in kwargs else None
+        color = logic.color_step(kwargs[ATTR_COLOR_TEMP_KELVIN]) if ATTR_COLOR_TEMP_KELVIN in kwargs else None
         await self._go(True, brightness, color)
 
     async def async_turn_off(self, **kwargs: Any) -> None:
-        await self._go(False, self.lamp.state.brightness, self.lamp.state.color)
+        await self._go(False)
 
-    async def _go(self, turn_on: bool, brightness: int, color: int) -> None:
+    async def _go(self, turn_on: bool, brightness: int | None = None, color: int | None = None) -> None:
+        self.lamp.bridge.action()  # bridge gone: fail before the state counts commands never sent
         commands = logic.plan(self.lamp.state, turn_on, brightness, color)
         try:
             await self.lamp.send(commands)

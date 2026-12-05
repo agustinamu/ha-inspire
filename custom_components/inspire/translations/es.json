@@ -60,5 +60,10 @@
         "name": "Apagar en 30 min"
       }
     }
+  },
+  "exceptions": {
+    "bridge_unavailable": {
+      "message": "El puente Inspire no está disponible: revisa su dispositivo ESPHome."
+    }
   }
 }

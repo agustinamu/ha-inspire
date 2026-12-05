@@ -34,6 +34,16 @@ def esphome_action(hass: HomeAssistant, esphome_entry: ConfigEntry) -> str | Non
     return action if hass.services.has_service("esphome", action) else None
 
 
+def bridge_devices(hass: HomeAssistant, esphome_entry: ConfigEntry) -> list[dr.DeviceEntry]:
+    """The main device of an ESPHome entry (its sub-devices have via_device: events carry the main one)."""
+    devices = dr.async_entries_for_config_entry(dr.async_get(hass), esphome_entry.entry_id)
+    return [d for d in devices if d.via_device_id is None]
+
+
+class BridgeUnavailable(HomeAssistantError):
+    """The bridge's ESPHome device or its action is gone: nothing was sent."""
+
+
 def bridge_action(hass: HomeAssistant, device_id: str) -> str | None:
     """The bridge action of an ESPHome device. It follows the node name, so it is looked up each time."""
     device = dr.async_get(hass).async_get(device_id)
@@ -88,7 +98,7 @@ class Lamp:
             return
         try:
             await self.bridge.send(self.remote, commands)
-        except HomeAssistantError:
+        except Exception:
             # Unknown how many of them went out.
             self.state.forget()
             raise
@@ -102,10 +112,16 @@ class Bridge:
     device_id: str
     lamps: dict[str, Lamp] = field(default_factory=dict)
 
-    async def send(self, remote: str, commands: list[int]) -> None:
+    def action(self) -> str:
+        """The bridge action; raises before anything is sent (or counted) if the bridge is gone."""
         if (action := bridge_action(self.hass, self.device_id)) is None:
-            raise HomeAssistantError("The Inspire bridge is not available")
-        await self.hass.services.async_call("esphome", action, {"remote": remote, "commands": commands}, blocking=True)
+            raise BridgeUnavailable(translation_domain=DOMAIN, translation_key="bridge_unavailable")
+        return action
+
+    async def send(self, remote: str, commands: list[int]) -> None:
+        await self.hass.services.async_call(
+            "esphome", self.action(), {"remote": remote, "commands": commands}, blocking=True
+        )
 
     @callback
     def received(self, event: Event) -> None:
@@ -157,12 +173,10 @@ async def async_migrate_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     if entry.version > 1:
         return True
     action = entry.data.get("service")
-    registry = dr.async_get(hass)
     for esphome_entry in hass.config_entries.async_entries("esphome"):
         node = esphome_entry.data.get("device_name")
         if node and f"{node.replace('-', '_')}{SERVICE_SUFFIX}" == action:
-            device = next(iter(dr.async_entries_for_config_entry(registry, esphome_entry.entry_id)), None)
-            if device:
+            if device := next(iter(bridge_devices(hass, esphome_entry)), None):
                 hass.config_entries.async_update_entry(
                     entry, data={CONF_DEVICE_ID: device.id}, unique_id=device.id, version=2
                 )

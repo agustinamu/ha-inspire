@@ -14,7 +14,7 @@ def test_uncertain_saturates_then_counts():
     assert p.count(L.DIMMER) == L.BRIGHTNESS_STEPS - 1 + L.MARGIN and p.count(L.BRIGHTER) == 2
     assert p.count(L.COOLER) == L.COLOR_STEPS - 1 + L.MARGIN and p.count(L.WARMER) == 1
     assert (s.brightness, s.color, s.brightness_uncertain, s.color_uncertain) == (3, 9, False, False)
-    assert L.plan(s, True, 3, 9) == []
+    assert L.plan(s, True, 3, 9) == [L.ON]  # asked for: sent again
 
 
 def test_known_counts_steps():
@@ -32,7 +32,7 @@ def test_end_with_margin():
 def test_off_and_on():
     s = known(True, 4, 4)
     assert L.plan(s, False, 8, 1) == [L.OFF]
-    assert L.plan(s, False, 8, 1) == []
+    assert L.plan(s, False) == [L.OFF]
     assert L.plan(s, True, 4, 4) == [L.ON]
 
 
@@ -72,7 +72,7 @@ def test_from_night_light_to_brightness_4():
 def test_ask_for_night_light():
     s = known(False, 5, 7)
     assert L.plan(s, True, L.NIGHT, 3) == [L.ON, L.NIGHT_LIGHT]
-    assert L.plan(s, True, L.NIGHT, 9) == []
+    assert L.plan(s, True, L.NIGHT, 9) == [L.ON]
 
 
 def test_night_light_after_restart():
@@ -86,7 +86,34 @@ def test_night_light_after_restart():
 def test_in_sync_after_hearing():
     s = known(True, 5, 5)
     L.apply(s, L.DIMMER)
-    assert L.plan(s, True, 4, 5) == []
+    assert L.plan(s, True, 4, 5) == [L.ON]
+
+
+def test_plain_on_leaves_uncertain_axes_alone():
+    s = L.LampState()
+    assert L.plan(s, True) == [L.ON]
+    assert s.brightness_uncertain and s.color_uncertain
+    assert L.DIMMER not in L.plan(s, True, None, 3) and s.brightness_uncertain  # colour only
+
+
+def test_colour_only_in_night_light_stays_in_night_light():
+    s = known(True, L.NIGHT, 1)
+    assert L.plan(s, True, None, 9) == [L.ON] and s.brightness == L.NIGHT
+
+
+def test_timer_makes_on_off_uncertain():
+    s = known(True, 5, 5)
+    L.apply(s, L.TIMER)
+    assert L.plan(s, True, 5, 5) == [L.ON]
+    assert s.on and not s.on_uncertain
+
+
+def test_off_from_night_light_then_on():
+    s = known(True, L.NIGHT, 1)
+    assert L.plan(s, False) == [L.OFF] and s.brightness_uncertain
+    p = L.plan(s, True, 4, None)
+    assert p[:2] == [L.ON, L.BRIGHTER] and p.count(L.DIMMER) == L.BRIGHTNESS_STEPS - 1 + L.MARGIN
+    assert (s.brightness, s.brightness_uncertain) == (4, False)
 
 
 def test_held_makes_axis_uncertain():

@@ -74,22 +74,27 @@ def _axis(commands: list[int], current: int, uncertain: bool, target: int, steps
     return target
 
 
-def plan(state: LampState, turn_on: bool, brightness: int, color: int) -> list[int]:
+def plan(state: LampState, turn_on: bool, brightness: int | None = None, color: int | None = None) -> list[int]:
     """Commands that take the lamp to the target. Updates `state` as if they had been sent.
 
-    Turning off only sends "off" (brightness and colour are left alone until it is on again).
+    An axis given as None is left alone (with its uncertainty): a plain "on" must not drive an
+    uncertain lamp to whatever was last shown. Turning off only sends "off". "On" and "off" are always
+    sent when asked for, even if the state says so already: that resyncs a lamp that drifted.
     """
     commands: list[int] = []
     if not turn_on:
-        if state.on or state.on_uncertain:
-            commands.append(OFF)
+        commands.append(OFF)
         state.on = False
         state.on_uncertain = False
+        if state.brightness == NIGHT:
+            state.brightness_uncertain = True  # unknown whether it comes back in night light
         return commands
     if not state.on or state.on_uncertain:
         commands.append(ON)
     state.on = True
     state.on_uncertain = False
+    if brightness is None and state.brightness == NIGHT:
+        brightness = NIGHT  # stays in night light, where the colour cannot be chosen
     if brightness == NIGHT:
         # The colour cannot be chosen in night light, and it is unknown which one it returns to.
         if state.brightness != NIGHT or state.brightness_uncertain:
@@ -98,17 +103,21 @@ def plan(state: LampState, turn_on: bool, brightness: int, color: int) -> list[i
         state.brightness_uncertain = False
         state.color = 1
         state.color_uncertain = True
-        return commands
-    if state.brightness == NIGHT and not state.brightness_uncertain:
-        commands.append(BRIGHTER)  # from night light to step 1
-        state.brightness = 1
-    state.brightness = _axis(
-        commands, state.brightness, state.brightness_uncertain, brightness, BRIGHTNESS_STEPS, BRIGHTER, DIMMER
-    )
-    state.brightness_uncertain = False
-    state.color = _axis(commands, state.color, state.color_uncertain, color, COLOR_STEPS, COOLER, WARMER)
-    state.color_uncertain = False
-    return commands
+        return commands or [ON]
+    if brightness is not None:
+        if state.brightness == NIGHT:
+            # From night light "brighter" goes to step 1. If it is not in night light after all, this
+            # is one more step on an uncertain axis, which saturates anyway.
+            commands.append(BRIGHTER)
+            state.brightness = 1
+        state.brightness = _axis(
+            commands, state.brightness, state.brightness_uncertain, brightness, BRIGHTNESS_STEPS, BRIGHTER, DIMMER
+        )
+        state.brightness_uncertain = False
+    if color is not None:
+        state.color = _axis(commands, state.color, state.color_uncertain, color, COLOR_STEPS, COOLER, WARMER)
+        state.color_uncertain = False
+    return commands or [ON]
 
 
 def apply(state: LampState, command: int) -> None:
@@ -146,7 +155,9 @@ def apply(state: LampState, command: int) -> None:
         state.brightness_uncertain = False
         state.color = 1
         state.color_uncertain = True  # unknown which colour it returns to
-    # TIMER: the lamp will turn itself off in 30 min
+    elif command == TIMER:
+        # It turns itself off in 30 min (and a second press may cancel that): from now on, unknown.
+        state.on_uncertain = True
 
 
 def heard(state: LampState, command: int, held: bool) -> None:

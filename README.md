@@ -92,6 +92,11 @@ Each lamp has:
 - If Home Assistant or the bridge is offline while someone uses the remote, or the remote is out of the
   bridge's range, those presses are missed and the assumed state drifts until the next change that
   saturates (or a press that sets it, like *on*).
+- Turning a lamp on from Home Assistant only sends *on*; brightness and colour are sent when you change
+  them. *On* and *off* are always sent, even if Home Assistant thinks the lamp is already there, so pressing
+  them fixes a lamp that drifted.
+- The lamps stay available while the bridge is offline: a command then fails with an error, and the next
+  one counts from a saturated end.
 
 ## Bridge interface
 

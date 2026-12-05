@@ -17,10 +17,9 @@ from homeassistant.config_entries import (
 )
 from homeassistant.const import CONF_DEVICE_ID, CONF_NAME
 from homeassistant.core import Event, callback
-from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.selector import SelectOptionDict, SelectSelector, SelectSelectorConfig
 
-from . import esphome_action, from_bridge, parse_press
+from . import bridge_devices, esphome_action, from_bridge, parse_press
 from .const import CONF_REMOTE, DOMAIN, EVENT_RECEIVED, PAIRING_TIMEOUT_S, SUBENTRY_LAMP
 
 _REMOTE_ID = re.compile(r"^\s*([0-9A-Fa-f]{2})\s*([0-9A-Fa-f]{2})\s*$")
@@ -38,11 +37,10 @@ class InspireConfigFlow(ConfigFlow, domain=DOMAIN):
     VERSION = 2
 
     async def async_step_user(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        registry = dr.async_get(self.hass)
         bridges: dict[str, str] = {}  # device ID -> name
         for esphome_entry in self.hass.config_entries.async_entries("esphome"):
             if esphome_action(self.hass, esphome_entry):
-                for device in dr.async_entries_for_config_entry(registry, esphome_entry.entry_id):
+                for device in bridge_devices(self.hass, esphome_entry):
                     bridges[device.id] = device.name_by_user or device.name or esphome_entry.title
 
         if user_input is not None:
@@ -53,7 +51,14 @@ class InspireConfigFlow(ConfigFlow, domain=DOMAIN):
 
         if not bridges:
             return self.async_abort(reason="no_bridge")
-        options = [SelectOptionDict(value=device_id, label=name) for device_id, name in bridges.items()]
+        configured = self._async_current_ids()
+        options = [
+            SelectOptionDict(value=device_id, label=name)
+            for device_id, name in bridges.items()
+            if device_id not in configured
+        ]
+        if not options:
+            return self.async_abort(reason="already_configured")
         return self.async_show_form(
             step_id="user",
             data_schema=vol.Schema(
@@ -82,7 +87,13 @@ class LampSubentryFlow(ConfigSubentryFlow):
         return {s.unique_id for s in self._get_entry().subentries.values()}
 
     async def async_step_user(self, user_input: dict[str, Any] | None = None) -> SubentryFlowResult:
-        if self._get_entry().state is not ConfigEntryState.LOADED:
+        entry = self.hass.config_entries.async_get_entry(self._entry_id)
+        if entry is None or entry.state is not ConfigEntryState.LOADED:
+            if self._waiting is not None:
+                # Unloaded or removed while listening: a progress step can only end in progress_done.
+                self._waiting.cancel()
+                self._waiting = None
+                return self.async_show_progress_done(next_step_id="bridge_gone")
             return self.async_abort(reason="bridge_not_loaded")
         if self._waiting is None:
             self._waiting = self.hass.async_create_task(self._wait_for_remote())
@@ -111,6 +122,9 @@ class LampSubentryFlow(ConfigSubentryFlow):
             return None
         finally:
             stop()
+
+    async def async_step_bridge_gone(self, user_input: dict[str, Any] | None = None) -> SubentryFlowResult:
+        return self.async_abort(reason="bridge_not_loaded")
 
     async def async_step_not_heard(self, user_input: dict[str, Any] | None = None) -> SubentryFlowResult:
         """Nothing heard: listen again (empty field) or type the remote ID."""
