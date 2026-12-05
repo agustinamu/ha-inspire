@@ -1,4 +1,4 @@
-"""Assumed-state logic (logic.py uses no Home Assistant). Same cases as test_estado.cpp of the ESPHome component."""
+"""Assumed-state logic (logic.py uses no Home Assistant)."""
 
 from custom_components.inspire import logic as L
 

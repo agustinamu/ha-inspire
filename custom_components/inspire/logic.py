@@ -1,7 +1,7 @@
 """Assumed state of an Inspire lamp and the relative commands that reach a target.
 
-Pure Python, no Home Assistant imports (tested in tests/test_logic.py). Same logic as
-inspire_estado.h in the ESPHome component (esphome_devices/components/inspire): keep both in step.
+Pure Python, no Home Assistant imports (tested in tests/test_logic.py). The bridge only sends and
+listens: this is the only place that counts the lamp's state.
 
 The lamp never reports its state and the remote only sends steps ("a bit brighter"), so the state
 is counted: 8 brightness steps and 10 colour-temperature steps. When an axis is unknown (after a

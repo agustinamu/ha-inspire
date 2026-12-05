@@ -119,7 +119,7 @@ uv venv && uv pip install -r requirements_test.txt  # Python from .python-versio
 ```
 
 `custom_components/inspire/logic.py` has no Home Assistant imports and holds the whole assumed-state
-logic; it mirrors `inspire_estado.h` of the ESPHome component.
+logic (the bridge only sends and listens).
 
 ## License
 
