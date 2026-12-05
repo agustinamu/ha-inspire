@@ -82,8 +82,7 @@ light follows the remote. If yours works (or does not), please open an issue wit
    [`esphome/example.yaml`](esphome/example.yaml). For other wiring, change the `pin_*` substitutions.
 2. Install it over USB the first time, then over Wi-Fi.
 3. The log must show `nRF24 ready`. `The nRF24 does not answer (SETUP_AW=00…)` means wiring or power.
-4. Leave **Allow the device to perform Home Assistant actions** off in its ESPHome integration: the
-   `esphome.*` events reach Home Assistant without it, and the bridge does not call any action.
+4. No extra permissions are needed in its ESPHome integration.
 
 The `ref` in `example.yaml` is the version of this integration: update both together. The firmware
 only sends and listens; the lamps and their state live in the integration.
