@@ -37,17 +37,30 @@ jobs:
   esphome:
     # The bridge firmware: protocol tests on the PC and a full build with the local component.
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        framework: [esp-idf, arduino]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.platformio
-          key: platformio-${{ hashFiles('esphome/requirements.txt') }}
+          key: platformio-${{ matrix.framework }}-${{ hashFiles('esphome/requirements.txt') }}
       - working-directory: esphome/components/inspire/tests
         run: g++ -std=c++17 -Wall -Werror -I.. test_protocol.cpp -o test_protocol && ./test_protocol < vectors.txt
       - run: uv venv && uv pip install -r esphome/requirements.txt
-      - run: .venv/bin/esphome compile esphome/tests/bridge-test.yaml
+      - run: .venv/bin/esphome -s framework ${{ matrix.framework }} compile esphome/tests/bridge-test.yaml
+
+  esphome-example:
+    # What a new user does: the Builder wizard's device plus esphome/example.yaml, with the package and the
+    # component from GitHub at the release it names. Fails if that tag is not pushed (push it with --atomic).
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - run: uv venv && uv pip install -r esphome/requirements.txt
+      - run: esphome/tests/check-example.sh .venv/bin/esphome
 
   python-version:
     # Dependabot cannot bump Python, and it resolves the test requirements with .python-version:

@@ -4,3 +4,4 @@ __pycache__/
 .esphome/
 test_protocol
 .venv-esphome/
+.coverage

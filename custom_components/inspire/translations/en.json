@@ -10,7 +10,7 @@
       }
     },
     "abort": {
-      "no_bridge": "No bridge found: no esphome.*_inspire_send action exists. Install the bridge configuration on the ESP32 first.",
+      "no_bridge": "No bridge found: no esphome.*_inspire_send action exists. Install the bridge firmware on the ESP32, add the ESP32 to Home Assistant (Settings → Devices & services, ESPHome) and check that it is online.",
       "already_configured": "This bridge is already set up."
     }
   },

@@ -1,43 +1,17 @@
-# Inspire RF bridge: copy into the ESPHome Builder of Home Assistant as a new device and adjust.
-# Hardware and wiring: README.md of ha-inspire.
+# Inspire RF bridge: add these lines at the end of the device the ESPHome Builder's wizard made
+# (New device → ESP32-C3). Hardware, wiring and the whole procedure: README.md of ha-inspire.
 
 substitutions:
-  # Wiring (these are the defaults: ESP32-C3 SuperMini with wires to the HW-200 adapter).
+  # Wiring. These are the defaults (ESP32-C3 SuperMini with wires to the HW-200 adapter):
+  # change them only if you wired it differently.
   pin_sck: GPIO4
   pin_miso: GPIO5
   pin_mosi: GPIO6
   pin_csn: GPIO7
   pin_ce: GPIO10
 
-esphome:
-  name: inspire-bridge
-  friendly_name: Inspire bridge
-
-esp32:
-  board: esp32-c3-devkitm-1
-  framework:
-    type: arduino
-
-logger:
-
 packages:
+  # The bridge firmware of this release of the integration.
   - url: https://github.com/agustinamu/ha-inspire
     ref: v0.3.0
     files: [esphome/inspire-bridge.yaml]
-
-api:
-  encryption:
-    key: !secret api_key
-
-ota:
-  - platform: esphome
-    password: !secret ota_password
-
-wifi:
-  ssid: !secret wifi_ssid
-  password: !secret wifi_password
-  ap:
-    ssid: "Inspire Bridge Fallback"
-    password: !secret fallback_password
-
-captive_portal:

@@ -10,7 +10,7 @@
       }
     },
     "abort": {
-      "no_bridge": "No hay ningún puente: no existe ninguna acción esphome.*_inspire_send. Instala antes la configuración del puente en el ESP32.",
+      "no_bridge": "No hay ningún puente: no existe ninguna acción esphome.*_inspire_send. Instala el firmware del puente en el ESP32, añade el ESP32 a Home Assistant (Ajustes → Dispositivos y servicios, ESPHome) y comprueba que está conectado.",
       "already_configured": "Este puente ya está configurado."
     }
   },

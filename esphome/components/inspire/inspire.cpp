@@ -48,8 +48,8 @@ bool parse_remote_id(const std::string &text, uint8_t out[2]) {
 void Inspire::setup() {
   this->counter_ = (uint8_t) random_uint32();  // the lamp only rejects a frame identical to the last one
   if (!this->nrf_begin()) {
-    ESP_LOGE(TAG, "The nRF24 does not answer (SETUP_AW=%02X, should be 03): check the wiring, the power supply and the "
-                  "capacitor", this->nrf_setup_aw());
+    ESP_LOGE(TAG, "The nRF24 does not answer (SETUP_AW=%02X, should be 03): check the wiring and the power supply",
+             this->nrf_setup_aw());
     this->mark_failed();
     return;
   }

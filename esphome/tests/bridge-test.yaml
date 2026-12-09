@@ -1,7 +1,9 @@
 # Build test with the local component (CI): esphome compile esphome/tests/bridge-test.yaml
 # Nothing is transmitted; on boot it queues one command for a made-up remote.
+# esp-idf is what the ESPHome Builder's wizard writes; the CI also builds with -s framework arduino.
 substitutions:
   transmit: "false"
+  framework: esp-idf
 
 esphome:
   name: inspire-bridge-test
@@ -13,7 +15,7 @@ esphome:
 esp32:
   board: esp32-c3-devkitm-1
   framework:
-    type: arduino
+    type: ${framework}
 
 logger:
 

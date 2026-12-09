@@ -16,7 +16,7 @@ class Nrf24 : public spi::SPIDevice<spi::BIT_ORDER_MSB_FIRST, spi::CLOCK_POLARIT
  public:
   void set_ce_pin(GPIOPin *pin) { this->ce_ = pin; }
 
-  // Sets the chip up. false if it does not answer (wiring, power or capacitor).
+  // Sets the chip up. false if it does not answer (wiring or power).
   bool nrf_begin() {
     this->spi_setup();
     this->ce_->setup();

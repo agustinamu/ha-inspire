@@ -43,7 +43,7 @@ light follows the remote. If yours works (or does not), please open an issue wit
 
 ## Requirements
 
-- Home Assistant 2025.3 or newer.
+- Home Assistant 2025.4 or newer.
 - A bridge: an ESP32 running ESPHome with an nRF24L01+ radio. Its firmware is in this repository,
   in [`esphome/`](esphome/); see [The bridge](#the-bridge).
 
@@ -52,8 +52,11 @@ light follows the remote. If yours works (or does not), please open an issue wit
 ### Hardware
 
 - ESP32-C3 SuperMini.
-- nRF24L01+ with amplifier (PA+LNA and SMA antenna) and its regulator adapter (HW-200 or similar).
-- 7 short wires (26 AWG).
+- nRF24L01+ with amplifier (PA+LNA and SMA antenna) and its regulator adapter (HW-200 or similar: an
+  8-pin socket with an AMS1117 3.3 V regulator).
+- 7 short wires (26 AWG), a soldering iron and a multimeter.
+- A USB-C **data** cable for the first install (some cables only charge). Afterwards any 5 V USB
+  charger powers it.
 
 ![Bridge wiring: ESP32-C3 SuperMini to the HW-200 nRF24 adapter](docs/wiring.svg)
 
@@ -78,14 +81,33 @@ light follows the remote. If yours works (or does not), please open an issue wit
 
 ### Firmware
 
-1. In the ESPHome Builder of Home Assistant, create a new device and paste
-   [`esphome/example.yaml`](esphome/example.yaml). For other wiring, change the `pin_*` substitutions.
-2. Install it over USB the first time, then over Wi-Fi.
-3. The log must show `nRF24 ready`. `The nRF24 does not answer (SETUP_AW=00…)` means wiring or power.
-4. No extra permissions are needed in its ESPHome integration.
+It is installed from the **ESPHome Device Builder** add-on of Home Assistant.
 
-The `ref` in `example.yaml` is the version of this integration: update both together. The firmware
-only sends and listens; the lamps and their state live in the integration.
+1. **+ New device**, give it a name (for example `inspire-bridge`) and pick **ESP32-C3**. Skip the
+   install for now.
+2. **Edit** the new device and add [`esphome/example.yaml`](esphome/example.yaml) at the end. Keep what
+   the wizard wrote (API key, Wi-Fi). Change the `pin_*` substitutions only if you wired it differently.
+3. **Install** it over USB the first time:
+   - *Plug into this computer* works in Chrome or Edge with Home Assistant opened over HTTPS.
+   - Otherwise, *Manual download* → *Factory format*, and flash that file from
+     [web.esphome.io](https://web.esphome.io) (*Connect* → *Install*).
+   - If no serial port shows up, hold the C3's **BOOT** button while plugging in the USB cable.
+
+   Later installs go over Wi-Fi (*Wirelessly*).
+4. In its **Logs**, the line `nRF24 ready` must appear. If you see `The nRF24 does not answer`, see
+   [Troubleshooting](#troubleshooting).
+5. **Add it to Home Assistant**: **Settings → Devices & services** shows it as a discovered ESPHome
+   device; add it. If it asks for the encryption key, it is in the device's YAML (`api:` → `encryption:`
+   → `key:`). It needs no extra permissions (leave *Allow the device to perform Home Assistant actions*
+   off).
+
+The firmware only sends and listens; the lamps and their state live in the integration.
+
+### Updating
+
+- The integration updates from HACS.
+- The firmware only needs reinstalling when the [release notes](https://github.com/agustinamu/ha-inspire/releases)
+  say so: then change the `ref` in your device to the new version and install it.
 
 ## Installation
 
@@ -108,6 +130,8 @@ Install **Inspire RF** and restart Home Assistant.
 2. In the integration, **Add lamp**, and press any button on the lamp's remote: it is picked up on its own
    (remotes that already have a lamp are ignored). The remote must be within range of the bridge. If nothing
    is heard in 30 seconds you can listen again or type the remote ID (two hexadecimal bytes, like `A5 5A`).
+   Nothing is done on the lamp: it must already work with its remote, and the bridge talks to it as that
+   remote.
 3. Give it a name. The lamp appears as a device.
 
 Each lamp has:
@@ -131,6 +155,18 @@ Each lamp has:
   them fixes a lamp that drifted.
 - The lamps stay available while the bridge is offline: a command then fails with an error, and the next
   one counts from a saturated end.
+
+## Troubleshooting
+
+| Symptom | What to check |
+|---|---|
+| Log: `The nRF24 does not answer (SETUP_AW=00…)` or `=FF` | The ESP gets no answer from the radio: wiring (by the silkscreen), a broken trace on the adapter (multimeter, pin by pin), VCC on 5V and not on 3V3. |
+| *No bridge found* when adding the integration | The bridge is not added to Home Assistant (step 5 of [Firmware](#firmware)), it is offline, or its firmware lacks the `packages:` of `example.yaml`. |
+| Nothing is heard when adding a lamp | Bring the remote closer to the bridge and check its batteries. A remote that already has a lamp is ignored. A remote of another model is not compatible ([protocol](docs/protocol.md)). |
+| A lamp does not obey, or only sometimes | Range: screw the antenna on, keep the bridge away from metal, or move it closer. The first command after a while takes longer (see [What to expect](#what-to-expect)). |
+| The remote's *colour cycle* or *brightness cycle* button does not change the light in Home Assistant | Expected: the lamp jumps to its next preset and the remote does not say which, so that axis becomes unknown and Home Assistant keeps showing the last value. The next change from Home Assistant first goes to an end, so the lamp ends where you ask. The *warmer*, *cooler*, *brighter* and *dimmer* buttons are followed step by step. |
+| The state in Home Assistant does not match the lamp | Someone used the remote while the bridge or Home Assistant was off, or out of range. *On* and *off* from Home Assistant are always sent. Taking brightness or colour to an end (100 %, warmest, coolest) corrects up to two steps; after a restart of Home Assistant the next change counts from an end. |
+| The C3 does not connect to Wi-Fi, or drops | Some SuperMini boards have a weak antenna design: add `output_power: 8.5dB` under `wifi:` in the device. |
 
 ## Bridge interface
 
@@ -160,7 +196,16 @@ The bridge firmware (protocol in [docs/protocol.md](docs/protocol.md)):
 cd esphome/components/inspire/tests && g++ -std=c++17 -I.. test_protocol.cpp -o test_protocol && ./test_protocol < vectors.txt
 uv venv .venv-esphome && uv pip install --python .venv-esphome/bin/python -r esphome/requirements.txt
 .venv-esphome/bin/esphome compile esphome/tests/bridge-test.yaml  # local component, nothing transmitted
+esphome/tests/check-example.sh .venv-esphome/bin/esphome  # a new user's device, from the published release
 ```
+
+To release:
+
+1. Bump `version` in `custom_components/inspire/manifest.json` and the refs in `esphome/inspire-bridge.yaml` and
+   `esphome/example.yaml` (`tests/test_versions.py` checks that they match).
+2. Commit, tag `vX.Y.Z` and push both at once: `git push --atomic origin main vX.Y.Z`. The README on `main`
+   and the CI already point at that tag.
+3. Publish the GitHub release; its notes say whether the firmware must be reinstalled.
 
 ## License
 

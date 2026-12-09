@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="297mm" height="210mm" viewBox="0 0 297 210" font-family="DejaVu Sans, sans-serif">
 <rect width="297" height="210" fill="white"/>
 <text x="12" y="13" font-size="6.5" font-weight="bold">Inspire RF bridge · wiring ESP32-C3 → HW-200</text>
-<text x="12" y="19" font-size="3.4" fill="#444">Firmware: esphome_devices/devices/inspire (package.yaml + puente.yaml) · top view, components up</text>
+<text x="12" y="19" font-size="3.4" fill="#444">Firmware: ha-inspire, esphome/ (README: The bridge) · top view, components up</text>
 <rect x="44" y="52" width="36" height="98" rx="2" fill="#1f2a44" stroke="#000" stroke-width="0.4"/>
 <rect x="56.0" y="47" width="12" height="9" rx="2" fill="#b9bec7" stroke="#555" stroke-width="0.3"/>
 <text x="62.0" y="51" font-size="2.6" text-anchor="middle">USB-C</text>
@@ -137,7 +137,7 @@
 <text x="125" y="174.4" font-size="3.2" font-weight="normal" fill="#222">   not by the position in this drawing (same for the C3: check "5V G 3.3 4 3 2 1 0").</text>
 <text x="125" y="179.2" font-size="3.2" font-weight="bold" fill="#222">• 26 AWG wire, as short as possible. Bundle A: 5V, GND, G4 (one side of the C3);</text>
 <text x="125" y="184.0" font-size="3.2" font-weight="normal" fill="#222">   bundle B: G5, G6, G7, G10 (the other side).</text>
-<text x="125" y="188.8" font-size="3.2" font-weight="bold" fill="#222">• Avoid GPIO2/8/9 (boot strapping) and 18/19 (USB).</text>
-<text x="125" y="193.6" font-size="3.2" font-weight="bold" fill="#222">• Check: the ESPHome log must show "nRF24 listo". If it shows</text>
-<text x="125" y="198.4" font-size="3.2" font-weight="normal" fill="#222">   "El nRF24 no responde (SETUP_AW=..)": check wiring or power.</text>
+<text x="125" y="188.8" font-size="3.2" font-weight="bold" fill="#222">• Avoid GPIO8/9 (boot strapping) and 18/19 (USB). GPIO2 works as SCK.</text>
+<text x="125" y="193.6" font-size="3.2" font-weight="bold" fill="#222">• Check: the ESPHome log must show "nRF24 ready". If it shows</text>
+<text x="125" y="198.4" font-size="3.2" font-weight="normal" fill="#222">   "The nRF24 does not answer (SETUP_AW=..)": check wiring or power.</text>
 </svg>
