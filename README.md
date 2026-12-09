@@ -60,24 +60,24 @@ light follows the remote. If yours works (or does not), please open an issue wit
 
 ![Bridge wiring: ESP32-C3 SuperMini to the HW-200 nRF24 adapter](docs/wiring.svg)
 
-| nRF24 adapter | C3 with wires (default) | C3 soldered on the adapter's header |
-|---------------|-------------------------|-------------------------------------|
-| VCC | 5V | 5V (wire) |
-| GND | GND | GND (wire) |
-| SCK | GPIO4 | GPIO2 |
-| MISO | GPIO5 | GPIO0 |
-| MOSI | GPIO6 | GPIO1 |
-| CSN | GPIO7 | GPIO3 |
-| CE | GPIO10 | GPIO4 |
-| IRQ | not connected | cut |
+| nRF24 adapter | ESP32-C3 |
+|---------------|----------|
+| VCC | 5V |
+| GND | GND |
+| SCK | GPIO4 |
+| MISO | GPIO5 |
+| MOSI | GPIO6 |
+| CSN | GPIO7 |
+| CE | GPIO10 |
+| IRQ | not connected |
 
 - VCC goes to 5V: the adapter's regulator makes the 3.3 V, because the C3's own one cannot take the
   amplifier's peaks.
 - Solder following the silkscreen, not the pin position: the order changes between batches.
-- Before stacking anything, check with a multimeter that every pin of the adapter's header reaches its
+- Before powering it, check with a multimeter that every pin of the adapter's header reaches its
   pin on the nRF24 module: a broken trace leaves the nRF24 silent.
-- With the C3 soldered on the header, ESPHome warns that GPIO2 is a strapping pin: that is fine (the
-  nRF24 does not drive it at boot).
+- Other pins work too: set them in the `pin_*` substitutions of your device. Avoid GPIO8/9 (boot) and
+  18/19 (USB).
 
 ### Firmware
 
