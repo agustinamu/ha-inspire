@@ -30,8 +30,8 @@ light follows the remote. If yours works (or does not), please open an issue wit
   30-minute timer and two *cycle* buttons that jump between presets. The lamp never reports its state.
 - The integration keeps an **assumed state** per lamp (8 brightness steps, 10 colour-temperature steps)
   and turns a target ("50 %, 2700 K") into the right number of steps. When it does not know where an axis
-  is (after a restart, or after the remote's *cycle* buttons), the next change first goes to the nearest
-  end and counts from there.
+  is (after a restart, a held button or the remote's *colour cycle* button), the next change first goes to
+  the nearest end and counts from there.
 - Every press of the original remote is heard by the bridge and applied to the assumed state, so the light
   in Home Assistant follows the remote.
 
@@ -162,7 +162,7 @@ Each lamp has:
 | *No bridge found* when adding the integration | The bridge is not added to Home Assistant (step 5 of [Firmware](#firmware)), it is offline, or its firmware lacks the `packages:` of `example.yaml`. |
 | Nothing is heard when adding a lamp | Bring the remote closer to the bridge and check its batteries. A remote that already has a lamp is ignored. A remote of another model is not compatible ([protocol](docs/protocol.md)). |
 | A lamp does not obey, or only sometimes | Range: screw the antenna on, keep the bridge away from metal, or move it closer. The first command after a while takes longer (see [What to expect](#what-to-expect)). |
-| The remote's *colour cycle* or *brightness cycle* button does not change the light in Home Assistant | Expected: the lamp jumps to its next preset and the remote does not say which, so that axis becomes unknown and Home Assistant keeps showing the last value. The next change from Home Assistant first goes to an end, so the lamp ends where you ask. The *warmer*, *cooler*, *brighter* and *dimmer* buttons are followed step by step. |
+| After the remote's *colour cycle* button, the colour in Home Assistant is not the lamp's | Expected now and then: the lamp steps warm, neutral, cool by a position it keeps to itself, not by the colour it shows, so Home Assistant shows its best guess. The next colour change from Home Assistant first goes to an end, so the lamp ends where you ask. The *brightness cycle* button (25, 50, 75, 100 %) is followed exactly. |
 | The state in Home Assistant does not match the lamp | Someone used the remote while the bridge or Home Assistant was off, or out of range. *On* and *off* from Home Assistant are always sent. Taking brightness or colour to an end (100 % or the lowest step, warmest, coolest) corrects up to two steps; after a restart of Home Assistant the next change counts from an end. |
 | The C3 does not connect to Wi-Fi, or drops | Some SuperMini boards have a weak antenna design: add `output_power: 8.5dB` under `wifi:` in the device. |
 

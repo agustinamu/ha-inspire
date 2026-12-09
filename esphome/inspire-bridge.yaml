@@ -1,7 +1,7 @@
 # Package for the ESPHome Builder: the bridge, with the component from this release of ha-inspire.
 # Usage: example.yaml. The ref below always matches the integration's version (checked by the tests).
 external_components:
-  - source: github://agustinamu/ha-inspire@v0.3.1
+  - source: github://agustinamu/ha-inspire@v0.3.2
     components: [inspire]
 
 packages:

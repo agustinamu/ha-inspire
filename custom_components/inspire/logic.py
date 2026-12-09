@@ -5,8 +5,13 @@ listens: this is the only place that counts the lamp's state.
 
 The lamp never reports its state and the remote only sends steps ("a bit brighter"), so the state
 is counted: 8 brightness steps and 10 colour-temperature steps. When an axis is unknown (after a
-restart or a "cycle" button), it is marked uncertain and the next change first saturates against
-the nearest end and counts from there.
+restart, a held button or the colour cycle button), it is marked uncertain and the next change first
+saturates against the nearest end and counts from there.
+
+The brightness cycle button goes to the next of 25/50/75/100 % at least two steps up (from 100 %
+back to 25 %, from night light to 50 %): it follows from the brightness, so it is counted. The
+colour cycle button goes warm, neutral, cool, warm... by a position the lamp keeps to itself, not
+by the colour it shows: the next one is only a guess and the axis stays uncertain.
 
 Night light ("moon" button) is brightness 0: dimmer than step 1 and fully warm. With the lamp off,
 the moon button does nothing; from night light, "brighter" goes to step 1.
@@ -32,6 +37,10 @@ BRIGHTNESS_STEPS = 8  # 1 = dimmest
 NIGHT = 0  # brightness step of the night light
 COLOR_STEPS = 10  # 1 = warmest
 MARGIN = 2  # extra presses when saturating
+
+BRIGHTNESS_PRESETS = (2, 4, 6, 8)  # the brightness cycle: 25, 50, 75, 100 %
+BRIGHTNESS_CYCLE_SEEN = (NIGHT, 2, 3, 4, 5, 6, 8)  # steps it was observed from (1 and 7 follow the rule)
+COLOR_PRESETS = (1, 6, COLOR_STEPS)  # the colour cycle: warm (2700 K), neutral (~4000 K), cool
 
 
 @dataclass
@@ -142,8 +151,22 @@ def apply(state: LampState, command: int) -> None:
             state.color_uncertain = True
         state.color = _clamp(state.color + (1 if command == COOLER else -1), 1, COLOR_STEPS)
     elif command == BRIGHTNESS_CYCLE:
-        state.brightness_uncertain = True
+        if not state.on and not state.on_uncertain:
+            state.brightness_uncertain = True  # not observed with the lamp off
+            return
+        start = state.brightness
+        if start == NIGHT:
+            state.brightness = BRIGHTNESS_PRESETS[1]
+        else:
+            state.brightness = next((p for p in BRIGHTNESS_PRESETS if p >= start + 2), BRIGHTNESS_PRESETS[0])
+        if start not in BRIGHTNESS_CYCLE_SEEN:
+            state.brightness_uncertain = True
     elif command == COLOR_CYCLE:
+        if state.brightness == NIGHT:  # not observed: it may leave night light
+            state.brightness_uncertain = True
+        # Shown: the preset after the nearest one. A guess (see above): the axis stays uncertain.
+        nearest = min(range(len(COLOR_PRESETS)), key=lambda i: abs(COLOR_PRESETS[i] - state.color))
+        state.color = COLOR_PRESETS[(nearest + 1) % len(COLOR_PRESETS)]
         state.color_uncertain = True
     elif command == NIGHT_LIGHT:
         if not state.on and not state.on_uncertain:

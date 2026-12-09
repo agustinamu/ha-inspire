@@ -13,5 +13,5 @@ substitutions:
 packages:
   # The bridge firmware of this release of the integration.
   - url: https://github.com/agustinamu/ha-inspire
-    ref: v0.3.1
+    ref: v0.3.2
     files: [esphome/inspire-bridge.yaml]

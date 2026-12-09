@@ -17,5 +17,5 @@
   "iot_class": "assumed_state",
   "issue_tracker": "https://github.com/agustinamu/ha-inspire/issues",
   "requirements": [],
-  "version": "0.3.1"
+  "version": "0.3.2"
 }

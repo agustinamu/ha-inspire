@@ -125,7 +125,7 @@
 
   <!-- Unknown position: saturate against the end nearest to the target (steps - 1 + MARGIN presses), then count. -->
   <text class="case" x="30" y="436">Position unknown</text>
-  <text class="text" x="30" y="456">After a restart of Home Assistant, a cycle button or a</text>
+  <text class="text" x="30" y="456">After a restart of Home Assistant, the colour cycle or a</text>
   <text class="text" x="30" y="474">held button: first to the end nearest to the target</text>
   <text class="text" x="30" y="492">(7 presses cross the whole range, plus 2 of margin).</text>
   <line class="stop" x1="462" y1="398" x2="462" y2="482"/>

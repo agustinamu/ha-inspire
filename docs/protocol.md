@@ -36,6 +36,10 @@ The same, as text:
   for 30 seconds.
 - Brightness has 8 steps and colour temperature 10. From night light, *brighter* goes to the lowest
   step. With the lamp off, the night-light button does nothing.
+- *Brightness cycle* goes to the next of 25, 50, 75 and 100 % that is at least two steps up (from
+  100 % back to 25 %, from night light to 50 %). *Colour cycle* steps warm, neutral, cool by a
+  position the lamp keeps, whatever colour it shows: from the same colour it can go to either of
+  the other two.
 
 Assuming every remote of this kind uses the same address is a guess: if yours is never heard when
 pairing, it is not compatible.

@@ -53,6 +53,41 @@ def test_heard_from_remote():
     assert not s.on and not s.on_uncertain and s.brightness == 8
 
 
+def test_brightness_cycle_is_counted():
+    s = known(True, 8, 5)
+    seen = []
+    for _ in range(5):  # from 100 %, five presses end at 25 % (observed)
+        L.apply(s, L.BRIGHTNESS_CYCLE)
+        seen.append(s.brightness)
+    assert seen == [2, 4, 6, 8, 2] and not s.brightness_uncertain and s.color == 5
+    for start, after in ((3, 6), (5, 8), (L.NIGHT, 4)):  # 38 % -> 75 %, 63 % -> 100 %, night -> 50 % (observed)
+        s = known(True, start, 5)
+        L.apply(s, L.BRIGHTNESS_CYCLE)
+        assert (s.brightness, s.brightness_uncertain) == (after, False)
+    for start, after in ((1, 4), (7, 2)):  # not observed: the rule, but uncertain
+        s = known(True, start, 5)
+        L.apply(s, L.BRIGHTNESS_CYCLE)
+        assert (s.brightness, s.brightness_uncertain) == (after, True)
+    s = known(False, 8, 5)  # off: not observed
+    L.apply(s, L.BRIGHTNESS_CYCLE)
+    assert (s.brightness, s.brightness_uncertain) == (8, True)
+    s = L.LampState()  # uncertain stays uncertain, but shows the guess
+    L.apply(s, L.BRIGHTNESS_CYCLE)
+    assert s.brightness_uncertain
+
+
+def test_colour_cycle_shows_a_guess():
+    s = known(True, 6, 1)
+    shown = []
+    for _ in range(4):
+        L.apply(s, L.COLOR_CYCLE)
+        shown.append(s.color)
+    assert shown == [6, 10, 1, 6] and s.color_uncertain and not s.brightness_uncertain
+    s = known(True, 6, 9)  # nearest preset: cool, so warm next
+    L.apply(s, L.COLOR_CYCLE)
+    assert s.color == 1
+
+
 def test_night_light_then_brighter():
     s = known(True, 5, 7)
     L.apply(s, L.NIGHT_LIGHT)
