@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 396" width="920" height="396"
+     font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13">
+  <title>Frame of the Inspire remote, as it goes on air</title>
+  <desc>Preamble, the 5-byte address 46 21 79 BD AA and 104 payload bits. Payload: the bits 10000, ten bytes each
+    sent least significant bit first, a CRC-16 and the bits 000. The ten bytes: command, 00, 05, four ID bytes (two
+    of the remote, then DF 00 for a short press or DF 80 while held), counter, group and sum. The sum covers bytes 0
+    to 7; the CRC covers the address and payload bits 0 to 84. From esphome/components/inspire/inspire_protocol.h.</desc>
+  <style>
+    .row   { fill: #59636e; font-size: 12px; }
+    .f     { fill: #f6f8fa; stroke: #59636e; stroke-width: 1.2; }
+    .fixed { fill: #eaeef2; stroke: #59636e; stroke-width: 1.2; }
+    .id    { fill: #ddf4ff; stroke: #59636e; stroke-width: 1.2; }
+    .chk   { fill: #fff8c5; stroke: #59636e; stroke-width: 1.2; }
+    .name  { fill: #1f2328; font-weight: bold; text-anchor: middle; }
+    .sub   { fill: #59636e; font-size: 12px; text-anchor: middle; }
+    .mono  { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    .zoom  { fill: #eef1f4; }
+    .span  { stroke: #9a6700; stroke-width: 1.5; fill: none; }
+    .span-text { fill: #7d4e00; font-size: 12px; text-anchor: middle; }
+    .idspan { stroke: #0969da; stroke-width: 1.5; fill: none; }
+    .id-text { fill: #0550ae; font-size: 12px; text-anchor: middle; }
+  </style>
+
+  <!-- Opaque background: the drawing reads the same on GitHub's light and dark themes. -->
+  <rect x="0.5" y="0.5" width="919" height="395" rx="8" fill="#fff" stroke="#d0d7de"/>
+
+  <!-- Each row expands one box of the row above -->
+  <path class="zoom" d="M400,84 H890 V132 H30 z"/>
+  <path class="zoom" d="M130,172 H640 L890,252 H30 z"/>
+
+  <!-- On air -->
+  <text class="row" x="30" y="34">On air, 1 Mbps</text>
+  <rect class="fixed" x="30" y="44" width="120" height="40"/>
+  <text class="name" x="90" y="69">preamble</text>
+  <rect class="fixed" x="150" y="44" width="250" height="40"/>
+  <text class="name" x="275" y="62">address</text>
+  <text class="sub mono" x="275" y="78">46 21 79 BD AA</text>
+  <rect class="f" x="400" y="44" width="490" height="40"/>
+  <text class="name" x="645" y="62">payload</text>
+  <text class="sub" x="645" y="78">104 bits (13 bytes)</text>
+
+  <!-- Payload: bit 0 is the first on air -->
+  <rect class="fixed" x="30" y="132" width="100" height="40"/>
+  <text class="name mono" x="80" y="150">10000</text>
+  <text class="sub" x="80" y="166">bits 0–4</text>
+  <rect class="f" x="130" y="132" width="510" height="40"/>
+  <text class="name" x="385" y="150">10 bytes, each sent least significant bit first</text>
+  <text class="sub" x="385" y="166">bits 5–84</text>
+  <rect class="chk" x="640" y="132" width="150" height="40"/>
+  <text class="name" x="715" y="150">CRC-16</text>
+  <text class="sub" x="715" y="166">bits 85–100</text>
+  <rect class="fixed" x="790" y="132" width="100" height="40"/>
+  <text class="name mono" x="840" y="150">000</text>
+  <text class="sub" x="840" y="166">bits 101–103</text>
+  <text class="span-text" x="715" y="192">covers the address and bits 0–84</text>
+
+  <!-- The 10 bytes -->
+  <g class="sub">
+    <text x="73" y="246">0</text><text x="159" y="246">1</text><text x="245" y="246">2</text><text x="331" y="246">3</text>
+    <text x="417" y="246">4</text><text x="503" y="246">5</text><text x="589" y="246">6</text><text x="675" y="246">7</text>
+    <text x="761" y="246">8</text><text x="847" y="246">9</text>
+  </g>
+  <rect class="f" x="30" y="252" width="86" height="44"/>
+  <text class="name" x="73" y="279">command</text>
+  <rect class="fixed" x="116" y="252" width="86" height="44"/>
+  <text class="name mono" x="159" y="279">00</text>
+  <rect class="fixed" x="202" y="252" width="86" height="44"/>
+  <text class="name mono" x="245" y="279">05</text>
+  <rect class="id" x="288" y="252" width="172" height="44"/>
+  <text class="name" x="374" y="279">remote ID</text>
+  <rect class="id" x="460" y="252" width="86" height="44"/>
+  <text class="name mono" x="503" y="279">DF</text>
+  <rect class="id" x="546" y="252" width="86" height="44"/>
+  <text class="name mono" x="589" y="279">00 / 80</text>
+  <rect class="f" x="632" y="252" width="86" height="44"/>
+  <text class="name" x="675" y="279">counter</text>
+  <rect class="f" x="718" y="252" width="86" height="44"/>
+  <text class="name" x="761" y="279">group</text>
+  <rect class="chk" x="804" y="252" width="86" height="44"/>
+  <text class="name" x="847" y="279">sum</text>
+
+  <!-- What each part means -->
+  <path class="idspan" d="M290,304 V310 H630 V304"/>
+  <text class="id-text" x="460" y="328">ID, 4 bytes: 2 of the remote, then DF 00 (short press) or DF 80 (held)</text>
+  <text class="sub" x="761" y="316">ignored</text>
+  <text class="sub" x="761" y="331">by the lamp</text>
+  <path class="span" d="M32,346 V354 H716 V346"/>
+  <path class="span" d="M716,354 H847 V300"/>
+  <text class="span-text" x="374" y="374">sum = bytes 0 to 7, modulo 256 (the group is not included)</text>
+</svg>

@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 30 990 240" width="990" height="240"
+     font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14">
+  <title>How it works: Home Assistant, the bridge, the lamp and its remote</title>
+  <desc>The Inspire RF integration in Home Assistant calls the action inspire_send of the bridge (an ESP32-C3 with an
+    nRF24L01+ running ESPHome) and receives the event esphome.inspire_received from it, over Wi-Fi. The bridge sends
+    commands to the lamp by 2.4 GHz radio, as the lamp's remote would, and hears every press of that remote. The
+    remote keeps controlling the lamp directly. The lamp transmits nothing.</desc>
+  <defs>
+    <marker id="net" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#0969da"/>
+    </marker>
+    <marker id="rf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#bc4c00"/>
+    </marker>
+  </defs>
+  <style>
+    .box   { fill: #f6f8fa; stroke: #59636e; stroke-width: 1.5; }
+    .where { fill: #59636e; font-size: 13px; text-anchor: middle; }
+    .what  { fill: #1f2328; font-size: 16px; font-weight: bold; text-anchor: middle; }
+    .how   { fill: #1f2328; text-anchor: middle; }
+    .net   { stroke: #0969da; stroke-width: 2.5; fill: none; }
+    .rf    { stroke: #bc4c00; stroke-width: 2.5; fill: none; stroke-dasharray: 7 5; }
+    .net-text { fill: #0550ae; text-anchor: middle; }
+    .rf-text  { fill: #953800; text-anchor: middle; }
+    .mono  { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; }
+  </style>
+
+  <!-- Opaque background: the drawing reads the same on GitHub's light and dark themes. -->
+  <rect x="0.5" y="30.5" width="989" height="239" rx="8" fill="#fff" stroke="#d0d7de"/>
+
+  <!-- Home Assistant -->
+  <rect class="box" x="20" y="60" width="230" height="180" rx="10"/>
+  <text class="where" x="135" y="86">Home Assistant</text>
+  <text class="what" x="135" y="132">Inspire RF integration</text>
+  <text class="how" x="135" y="164">a light for each lamp</text>
+  <text class="how" x="135" y="186">counts its assumed state</text>
+
+  <!-- Bridge -->
+  <rect class="box" x="440" y="60" width="240" height="180" rx="10"/>
+  <text class="where" x="560" y="86">Bridge (ESPHome)</text>
+  <text class="what" x="560" y="132" font-size="15">ESP32-C3 + nRF24L01+</text>
+  <text class="how" x="560" y="164">sends and listens,</text>
+  <text class="how" x="560" y="186">keeps no state</text>
+
+  <!-- Lamp and its remote -->
+  <rect class="box" x="850" y="60" width="120" height="60" rx="10"/>
+  <text class="what" x="910" y="88">Lamp</text>
+  <text class="where" x="910" y="107">only receives</text>
+  <rect class="box" x="850" y="180" width="120" height="60" rx="10"/>
+  <text class="what" x="910" y="208">Remote</text>
+  <text class="where" x="910" y="227">still works</text>
+
+  <!-- Home Assistant <-> bridge: ESPHome API over Wi-Fi -->
+  <path class="net" d="M250,112 H438" marker-end="url(#net)"/>
+  <text class="net-text" x="345" y="102">action <tspan class="mono">inspire_send</tspan></text>
+  <text class="where" x="345" y="155">Wi-Fi</text>
+  <path class="net" d="M440,188 H252" marker-end="url(#net)"/>
+  <text class="net-text" x="345" y="210">event <tspan class="mono">inspire_received</tspan></text>
+
+  <!-- 2.4 GHz radio -->
+  <path class="rf" d="M680,90 H848" marker-end="url(#rf)"/>
+  <text class="rf-text" x="765" y="80">sends as the remote</text>
+  <path class="rf" d="M910,180 V122" marker-end="url(#rf)"/>
+  <text class="where" x="765" y="155">2.4 GHz radio</text>
+  <path class="rf" d="M850,210 H682" marker-end="url(#rf)"/>
+  <text class="rf-text" x="765" y="232">hears every press</text>
+</svg>

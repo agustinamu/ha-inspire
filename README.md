@@ -24,16 +24,10 @@ light follows the remote. If yours works (or does not), please open an issue wit
 
 ## How it works
 
-```
- Home Assistant                    ESP32 + nRF24 (ESPHome)              lamp
- ┌─────────────────────────┐ action ┌──────────────────┐   2.4 GHz   ┌────────┐
- │ Inspire RF integration  │ ─────▶ │ inspire_send     │ ──────────▶ │  lamp  │
- │ lamps, assumed state    │ ◀───── │ inspire_received │ ◀────────── │ remote │
- └─────────────────────────┘ event  └──────────────────┘             └────────┘
-```
+![Home Assistant calls the action inspire_send of the bridge and gets the event inspire_received from it over Wi-Fi; the bridge sends to the lamp by 2.4 GHz radio as its remote would, and hears every press of the remote, which keeps working](docs/overview.svg)
 
-- The remote has no absolute commands: only on, off, brighter, dimmer, warmer, cooler, night light and a
-  30-minute timer. The lamp never reports its state.
+- The remote has no absolute commands: only on, off, brighter, dimmer, warmer, cooler, night light, a
+  30-minute timer and two *cycle* buttons that jump between presets. The lamp never reports its state.
 - The integration keeps an **assumed state** per lamp (8 brightness steps, 10 colour-temperature steps)
   and turns a target ("50 %, 2700 K") into the right number of steps. When it does not know where an axis
   is (after a restart, or after the remote's *cycle* buttons), the next change first goes to the nearest
@@ -41,11 +35,15 @@ light follows the remote. If yours works (or does not), please open an issue wit
 - Every press of the original remote is heard by the bridge and applied to the assumed state, so the light
   in Home Assistant follows the remote.
 
+![The 8 brightness steps plus the night light, the 10 colour-temperature steps from 2700 K to 6500 K, and how a target is reached: the difference in steps when the position is known; first to the nearest end, then counting, when it is not](docs/assumed-state.svg)
+
 ## Requirements
 
 - Home Assistant 2025.4 or newer.
 - A bridge: an ESP32 running ESPHome with an nRF24L01+ radio. Its firmware is in this repository,
   in [`esphome/`](esphome/); see [The bridge](#the-bridge).
+- To install that firmware: the ESPHome Device Builder add-on, or ESPHome on a computer if your
+  Home Assistant has no add-ons.
 
 ## The bridge
 
@@ -165,7 +163,7 @@ Each lamp has:
 | Nothing is heard when adding a lamp | Bring the remote closer to the bridge and check its batteries. A remote that already has a lamp is ignored. A remote of another model is not compatible ([protocol](docs/protocol.md)). |
 | A lamp does not obey, or only sometimes | Range: screw the antenna on, keep the bridge away from metal, or move it closer. The first command after a while takes longer (see [What to expect](#what-to-expect)). |
 | The remote's *colour cycle* or *brightness cycle* button does not change the light in Home Assistant | Expected: the lamp jumps to its next preset and the remote does not say which, so that axis becomes unknown and Home Assistant keeps showing the last value. The next change from Home Assistant first goes to an end, so the lamp ends where you ask. The *warmer*, *cooler*, *brighter* and *dimmer* buttons are followed step by step. |
-| The state in Home Assistant does not match the lamp | Someone used the remote while the bridge or Home Assistant was off, or out of range. *On* and *off* from Home Assistant are always sent. Taking brightness or colour to an end (100 %, warmest, coolest) corrects up to two steps; after a restart of Home Assistant the next change counts from an end. |
+| The state in Home Assistant does not match the lamp | Someone used the remote while the bridge or Home Assistant was off, or out of range. *On* and *off* from Home Assistant are always sent. Taking brightness or colour to an end (100 % or the lowest step, warmest, coolest) corrects up to two steps; after a restart of Home Assistant the next change counts from an end. |
 | The C3 does not connect to Wi-Fi, or drops | Some SuperMini boards have a weak antenna design: add `output_power: 8.5dB` under `wifi:` in the device. |
 
 ## Bridge interface

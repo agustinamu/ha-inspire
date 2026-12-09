@@ -1,0 +1,176 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 600" width="920" height="600"
+     font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14">
+  <title>Assumed state: the steps the integration counts and how it reaches a target</title>
+  <desc>Brightness has 8 steps (12.5 % each) plus the night light; colour temperature has 10 steps from 2700 K to
+    6500 K. With a known position the integration sends the difference in steps. With an unknown position it first
+    sends enough presses to hit the end nearest to the target (all the steps plus a margin of 2) and counts from
+    there. A target at an end gets 2 extra presses. Numbers from custom_components/inspire/logic.py.</desc>
+  <defs>
+    <marker id="tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#0969da"/>
+    </marker>
+  </defs>
+  <style>
+    .head  { fill: #1f2328; font-size: 16px; font-weight: bold; }
+    .cell  { stroke: #59636e; stroke-width: 1; }
+    .num   { fill: #1f2328; font-weight: bold; text-anchor: middle; }
+    .unit  { fill: #59636e; font-size: 12px; text-anchor: middle; }
+    .case  { fill: #1f2328; font-weight: bold; }
+    .text  { fill: #59636e; font-size: 13px; }
+    .slot  { fill: #f6f8fa; stroke: #8c959f; stroke-width: 1; }
+    .slot-num { fill: #59636e; font-size: 13px; text-anchor: middle; }
+    .now   { fill: #ddf4ff; stroke: #0969da; stroke-width: 2; }
+    .goal  { fill: #fff8c5; stroke: #9a6700; stroke-width: 2; }
+    .tagged { fill: #1f2328; font-size: 13px; font-weight: bold; text-anchor: middle; }
+    .move  { stroke: #0969da; stroke-width: 2.5; fill: none; }
+    .move-text { fill: #0550ae; font-size: 13px; }
+    .stop  { stroke: #1f2328; stroke-width: 4; stroke-linecap: round; }
+    .rule  { stroke: #d0d7de; stroke-width: 1; }
+  </style>
+
+  <!-- Opaque background: the drawing reads the same on GitHub's light and dark themes. -->
+  <rect x="0.5" y="0.5" width="919" height="599" rx="8" fill="#fff" stroke="#d0d7de"/>
+
+  <!-- Brightness: logic.BRIGHTNESS_STEPS = 8, NIGHT = 0. Shown in Home Assistant as step / 8. -->
+  <text class="head" x="30" y="38">Brightness: 8 steps, and the night light below them</text>
+  <rect class="cell" x="30" y="56" width="84" height="44" rx="5" fill="#1f2a44"/>
+  <text x="72" y="83" font-size="12" font-weight="bold" text-anchor="middle" fill="#fff">night light</text>
+  <text class="unit" x="72" y="118">under ~6 %</text>
+  <rect class="cell" x="130" y="56" width="62" height="44" rx="5" fill="#f2a900" fill-opacity="0.23"/>
+  <text class="num" x="161" y="83">1</text>
+  <text class="unit" x="161" y="118">12.5 %</text>
+  <rect class="cell" x="200" y="56" width="62" height="44" rx="5" fill="#f2a900" fill-opacity="0.34"/>
+  <text class="num" x="231" y="83">2</text>
+  <text class="unit" x="231" y="118">25 %</text>
+  <rect class="cell" x="270" y="56" width="62" height="44" rx="5" fill="#f2a900" fill-opacity="0.45"/>
+  <text class="num" x="301" y="83">3</text>
+  <text class="unit" x="301" y="118">37.5 %</text>
+  <rect class="cell" x="340" y="56" width="62" height="44" rx="5" fill="#f2a900" fill-opacity="0.56"/>
+  <text class="num" x="371" y="83">4</text>
+  <text class="unit" x="371" y="118">50 %</text>
+  <rect class="cell" x="410" y="56" width="62" height="44" rx="5" fill="#f2a900" fill-opacity="0.67"/>
+  <text class="num" x="441" y="83">5</text>
+  <text class="unit" x="441" y="118">62.5 %</text>
+  <rect class="cell" x="480" y="56" width="62" height="44" rx="5" fill="#f2a900" fill-opacity="0.78"/>
+  <text class="num" x="511" y="83">6</text>
+  <text class="unit" x="511" y="118">75 %</text>
+  <rect class="cell" x="550" y="56" width="62" height="44" rx="5" fill="#f2a900" fill-opacity="0.89"/>
+  <text class="num" x="581" y="83">7</text>
+  <text class="unit" x="581" y="118">87.5 %</text>
+  <rect class="cell" x="620" y="56" width="62" height="44" rx="5" fill="#f2a900" fill-opacity="1.00"/>
+  <text class="num" x="651" y="83">8</text>
+  <text class="unit" x="651" y="118">100 %</text>
+
+  <!-- Colour temperature: logic.COLOR_STEPS = 10, evenly spaced in mireds (logic.kelvin_of). Fills are only a hint. -->
+  <text class="head" x="30" y="162">Colour temperature: 10 steps</text>
+  <text class="unit" x="72" y="207">warmest</text>
+  <text class="unit" x="868" y="207">coolest</text>
+  <rect class="cell" x="130" y="180" width="62" height="44" rx="5" fill="#ffaa50"/>
+  <text class="num" x="161" y="207">1</text>
+  <text class="unit" x="161" y="242">2700 K</text>
+  <rect class="cell" x="200" y="180" width="62" height="44" rx="5" fill="#f9b063"/>
+  <text class="num" x="231" y="207">2</text>
+  <text class="unit" x="231" y="242">2888 K</text>
+  <rect class="cell" x="270" y="180" width="62" height="44" rx="5" fill="#f3b677"/>
+  <text class="num" x="301" y="207">3</text>
+  <text class="unit" x="301" y="242">3103 K</text>
+  <rect class="cell" x="340" y="180" width="62" height="44" rx="5" fill="#edbb8a"/>
+  <text class="num" x="371" y="207">4</text>
+  <text class="unit" x="371" y="242">3354 K</text>
+  <rect class="cell" x="410" y="180" width="62" height="44" rx="5" fill="#e7c19e"/>
+  <text class="num" x="441" y="207">5</text>
+  <text class="unit" x="441" y="242">3648 K</text>
+  <rect class="cell" x="480" y="180" width="62" height="44" rx="5" fill="#e0c7b1"/>
+  <text class="num" x="511" y="207">6</text>
+  <text class="unit" x="511" y="242">3999 K</text>
+  <rect class="cell" x="550" y="180" width="62" height="44" rx="5" fill="#dacdc5"/>
+  <text class="num" x="581" y="207">7</text>
+  <text class="unit" x="581" y="242">4424 K</text>
+  <rect class="cell" x="620" y="180" width="62" height="44" rx="5" fill="#d4d2d8"/>
+  <text class="num" x="651" y="207">8</text>
+  <text class="unit" x="651" y="242">4951 K</text>
+  <rect class="cell" x="690" y="180" width="62" height="44" rx="5" fill="#ced8ec"/>
+  <text class="num" x="721" y="207">9</text>
+  <text class="unit" x="721" y="242">5621 K</text>
+  <rect class="cell" x="760" y="180" width="62" height="44" rx="5" fill="#c8deff"/>
+  <text class="num" x="791" y="207">10</text>
+  <text class="unit" x="791" y="242">6500 K</text>
+
+  <line class="rule" x1="30" y1="268" x2="890" y2="268"/>
+  <text class="head" x="30" y="298">Reaching a target (brightness shown; colour temperature works the same)</text>
+
+  <!-- Known position: the difference in steps. -->
+  <text class="case" x="30" y="352">Position known</text>
+  <text class="text" x="30" y="372">From step 6 to step 3: the difference.</text>
+  <path class="move" d="M742,326 H594" marker-end="url(#tip)"/>
+  <text class="move-text" x="668" y="318" text-anchor="middle">3 × dimmer</text>
+  <rect class="slot" x="470" y="336" width="44" height="30" rx="4"/>
+  <text class="slot-num" x="492" y="356">1</text>
+  <rect class="slot" x="520" y="336" width="44" height="30" rx="4"/>
+  <text class="slot-num" x="542" y="356">2</text>
+  <rect class="goal" x="570" y="336" width="44" height="30" rx="4"/>
+  <text class="tagged" x="592" y="356">3</text>
+  <rect class="slot" x="620" y="336" width="44" height="30" rx="4"/>
+  <text class="slot-num" x="642" y="356">4</text>
+  <rect class="slot" x="670" y="336" width="44" height="30" rx="4"/>
+  <text class="slot-num" x="692" y="356">5</text>
+  <rect class="now" x="720" y="336" width="44" height="30" rx="4"/>
+  <text class="tagged" x="742" y="356">6</text>
+  <rect class="slot" x="770" y="336" width="44" height="30" rx="4"/>
+  <text class="slot-num" x="792" y="356">7</text>
+  <rect class="slot" x="820" y="336" width="44" height="30" rx="4"/>
+  <text class="slot-num" x="842" y="356">8</text>
+  <text class="unit" x="742" y="382">assumed now</text>
+  <text class="unit" x="592" y="382">target</text>
+
+  <!-- Unknown position: saturate against the end nearest to the target (steps - 1 + MARGIN presses), then count. -->
+  <text class="case" x="30" y="436">Position unknown</text>
+  <text class="text" x="30" y="456">After a restart of Home Assistant, a cycle button or a</text>
+  <text class="text" x="30" y="474">held button: first to the end nearest to the target</text>
+  <text class="text" x="30" y="492">(7 presses cross the whole range, plus 2 of margin).</text>
+  <line class="stop" x1="462" y1="398" x2="462" y2="482"/>
+  <path class="move" d="M864,410 H468" marker-end="url(#tip)"/>
+  <text class="move-text" x="668" y="402" text-anchor="middle">9 × dimmer</text>
+  <rect class="slot" x="470" y="420" width="44" height="30" rx="4"/>
+  <text class="slot-num" x="492" y="440">1</text>
+  <rect class="slot" x="520" y="420" width="44" height="30" rx="4"/>
+  <text class="slot-num" x="542" y="440">2</text>
+  <rect class="goal" x="570" y="420" width="44" height="30" rx="4"/>
+  <text class="tagged" x="592" y="440">3</text>
+  <rect class="slot" x="620" y="420" width="44" height="30" rx="4"/>
+  <text class="slot-num" x="642" y="440">4</text>
+  <rect class="slot" x="670" y="420" width="44" height="30" rx="4"/>
+  <text class="slot-num" x="692" y="440">5</text>
+  <rect class="slot" x="720" y="420" width="44" height="30" rx="4"/>
+  <text class="slot-num" x="742" y="440">6</text>
+  <rect class="slot" x="770" y="420" width="44" height="30" rx="4"/>
+  <text class="slot-num" x="792" y="440">7</text>
+  <rect class="slot" x="820" y="420" width="44" height="30" rx="4"/>
+  <text class="slot-num" x="842" y="440">8</text>
+  <path class="move" d="M492,464 H590" marker-end="url(#tip)"/>
+  <text class="move-text" x="604" y="474">then 2 × brighter</text>
+
+  <!-- Target at an end: MARGIN = 2 extra presses, which absorb a drift of up to two steps. -->
+  <text class="case" x="30" y="540">Target at an end</text>
+  <text class="text" x="30" y="560">From step 6 to step 8: 2 presses, plus 2 of margin</text>
+  <text class="text" x="30" y="578">that correct a count up to two steps off.</text>
+  <line class="stop" x1="872" y1="502" x2="872" y2="560"/>
+  <path class="move" d="M742,514 H866" marker-end="url(#tip)"/>
+  <text class="move-text" x="804" y="506" text-anchor="middle">4 × brighter</text>
+  <rect class="slot" x="470" y="524" width="44" height="30" rx="4"/>
+  <text class="slot-num" x="492" y="544">1</text>
+  <rect class="slot" x="520" y="524" width="44" height="30" rx="4"/>
+  <text class="slot-num" x="542" y="544">2</text>
+  <rect class="slot" x="570" y="524" width="44" height="30" rx="4"/>
+  <text class="slot-num" x="592" y="544">3</text>
+  <rect class="slot" x="620" y="524" width="44" height="30" rx="4"/>
+  <text class="slot-num" x="642" y="544">4</text>
+  <rect class="slot" x="670" y="524" width="44" height="30" rx="4"/>
+  <text class="slot-num" x="692" y="544">5</text>
+  <rect class="now" x="720" y="524" width="44" height="30" rx="4"/>
+  <text class="tagged" x="742" y="544">6</text>
+  <rect class="slot" x="770" y="524" width="44" height="30" rx="4"/>
+  <text class="slot-num" x="792" y="544">7</text>
+  <rect class="goal" x="820" y="524" width="44" height="30" rx="4"/>
+  <text class="tagged" x="842" y="544">8</text>
+</svg>
