@@ -23,6 +23,9 @@ updates:
     schedule:
       interval: weekly
       day: monday
+    ignore:
+      # This entry also reads esphome/requirements.txt, which has its own entry below.
+      - dependency-name: esphome
     commit-message:
       prefix: Tests
 
