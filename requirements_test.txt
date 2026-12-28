@@ -1,2 +1,3 @@
-pytest-homeassistant==2026.12.0
+# [bluetooth]: not used here, but the test plugin mocks it for every test; the extra pins the version HA uses.
+pytest-homeassistant[bluetooth]==2026.12.0
 ruff==0.17.6
